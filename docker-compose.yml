@@ -3,16 +3,22 @@ services:
     build: .
     image: smart-project-manager-web:latest
     restart: unless-stopped
+    init: true
     ports:
       - "8000:8000"
     environment:
       DJANGO_ENV: production
       DEBUG: "False"
-      SECRET_KEY: "${SECRET_KEY:-change-me-before-public-deployment}"
-      ALLOWED_HOSTS: "*"
+      SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in .env, see .env.example}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
       SECURE_SSL_REDIRECT: "False"
       SQLITE_PATH: /app/data/db.sqlite3
+      CACHE_URL: file:///app/data/cache
       TIME_ZONE: "${TIME_ZONE:-UTC}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      LOG_FORMAT: "${LOG_FORMAT:-text}"
+      GUNICORN_WORKERS: "${GUNICORN_WORKERS:-3}"
+      GUNICORN_TIMEOUT: "${GUNICORN_TIMEOUT:-60}"
       EMAIL_ON: "${EMAIL_ON:-False}"
       EMAIL_HOST: "${EMAIL_HOST:-}"
       EMAIL_PORT: "${EMAIL_PORT:-587}"
@@ -26,7 +32,7 @@ services:
       - spm_data:/app/data
       - spm_media:/app/media
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready/')"]
       interval: 30s
       timeout: 5s
       retries: 3
