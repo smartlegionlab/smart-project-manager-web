@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Authentication log{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: history"></span>
+            <div>
+                <h1 class="uk-h3 uk-margin-remove-bottom">Authentication log</h1>
+                <div class="uk-text-muted">Successful sign-ins with IP address and client</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div>
+                <form method="post" action="{% url 'admin_panel:auth_log_clear' %}" class="js-confirm" data-message="Clear the entire authentication log?">
+                    {% csrf_token %}
+                    <button class="uk-button uk-button-danger" type="submit"><span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear log</button>
+                </form>
+            </div>
+            <div><a class="uk-button uk-button-default" href="{% url 'admin_panel:dashboard' %}">Back to admin panel</a></div>
+        </div>
+    </div>
+
+    <div class="app-toolbar uk-margin-bottom">
+        <form method="get" class="uk-flex uk-flex-middle app-search">
+            <span class="uk-margin-small-right uk-text-muted" uk-icon="icon: search"></span>
+            <input class="uk-input" type="search" name="q" value="{{ query }}" placeholder="Search by email or IP" aria-label="Search authentication log">
+        </form>
+    </div>
+
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body uk-padding-remove-top uk-table-responsive">
+            <table class="uk-table uk-table-divider uk-table-middle">
+                <thead><tr><th>Time</th><th>User</th><th>IP</th><th>Client</th></tr></thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.created_at|date:"d M Y, H:i:s" }}</td>
+                            <td><a href="{% url 'admin_panel:user_detail' log.user.pk %}">{{ log.user.email }}</a></td>
+                            <td>{% if log.ip %}<code class="app-code">{{ log.ip }}</code>{% else %}Unknown{% endif %}</td>
+                            <td class="uk-text-muted">{{ log.user_agent|default:"Unknown"|truncatechars:90 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="uk-text-muted">No authentication events recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

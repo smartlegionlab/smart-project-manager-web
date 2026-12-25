@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Site configuration{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-large">
+        <div class="app-list-head uk-margin-bottom">
+            <div class="app-list-head-left">
+                <span class="app-stat-icon" uk-icon="icon: settings"></span>
+                <div>
+                    <h1 class="uk-h3 uk-margin-remove-bottom">Site configuration</h1>
+                    <div class="uk-text-muted">Application identity and global security switches</div>
+                </div>
+            </div>
+            <a class="uk-button uk-button-default" href="{% url 'admin_panel:dashboard' %}">Back to admin panel</a>
+        </div>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/form.html' with form=form %}
+                    <div class="uk-alert uk-alert-primary" uk-alert>
+                        <p class="uk-margin-remove"><strong>Email verification</strong> requires working SMTP settings. Leave it disabled on isolated networks.</p>
+                        <p class="uk-margin-small-top uk-margin-remove-bottom"><strong>Two-factor authentication</strong> is opt-in per user but its availability is controlled by this switch.</p>
+                    </div>
+                    <div class="app-form-actions">
+                        <button class="uk-button uk-button-primary" type="submit">Save configuration</button>
+                        <a class="uk-button uk-button-default" href="{% url 'admin_panel:dashboard' %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

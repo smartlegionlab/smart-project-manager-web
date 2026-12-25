@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Admin panel{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: settings"></span>
+            <div>
+                <h1 class="uk-h3 uk-margin-remove-bottom">Admin panel</h1>
+                <div class="uk-text-muted">Users, security switches and activity</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div><a class="uk-button uk-button-default" href="{% url 'admin_panel:site_config' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Site configuration</a></div>
+            <div><a class="uk-button uk-button-default" href="{% url 'admin_panel:auth_logs' %}"><span class="uk-margin-small-right" uk-icon="icon: history"></span>Authentication log</a></div>
+        </div>
+    </div>
+
+    <div class="app-stat-grid uk-margin-bottom">
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Users</span><span class="app-stat-value">{{ user_count }}</span><span class="app-stat-sub">{{ active_user_count }} active, {{ verified_user_count }} verified</span></div>
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Two-factor</span><span class="app-stat-value">{{ two_factor_user_count }}</span><span class="app-stat-sub">{% if config.two_factor_enabled %}Available to all users{% else %}Disabled globally{% endif %}</span></div>
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Projects</span><span class="app-stat-value">{{ project_count }}</span><span class="app-stat-sub">{{ task_count }} tasks, {{ subtask_count }} subtasks</span></div>
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Ideas</span><span class="app-stat-value">{{ idea_count }}</span><span class="app-stat-sub">{{ user_count }} accounts total</span></div>
+    </div>
+
+    <div class="app-detail-grid">
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-header uk-flex uk-flex-middle uk-flex-between">
+                <h2 class="uk-h5 uk-margin-remove">Recent accounts</h2>
+                <a class="uk-button uk-button-small uk-button-default" href="{% url 'admin_panel:users' %}">All users</a>
+            </div>
+            <div class="uk-card-body uk-padding-remove-top">
+                <table class="uk-table uk-table-divider uk-table-middle uk-margin-remove">
+                    <thead><tr><th>User</th><th>Registered</th><th>State</th></tr></thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                            <tr>
+                                <td><a href="{% url 'admin_panel:user_detail' user.pk %}">{{ user.full_name|default:user.email }}</a><div class="uk-text-muted uk-text-small">{{ user.email }}</div></td>
+                                <td>{{ user.created_at|date:"d M Y" }}</td>
+                                <td>
+                                    {% if user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
+                                    {% if user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="uk-text-muted">No accounts.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="uk-card uk-card-default uk-margin-bottom">
+                <div class="uk-card-body">
+                    <h2 class="uk-h5">Global switches</h2>
+                    <div class="app-info-row"><span class="app-info-label">Registration</span><span class="app-info-value">{% if config.registration_enabled %}<span class="uk-text-success">Enabled</span>{% else %}<span class="uk-text-muted">Disabled</span>{% endif %}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Email verification</span><span class="app-info-value">{% if config.email_verification_enabled %}<span class="uk-text-success">Enabled</span>{% else %}<span class="uk-text-muted">Disabled</span>{% endif %}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Two-factor</span><span class="app-info-value">{% if config.two_factor_enabled %}<span class="uk-text-success">Enabled</span>{% else %}<span class="uk-text-muted">Disabled</span>{% endif %}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Password recovery</span><span class="app-info-value">{% if config.password_reset_enabled %}<span class="uk-text-success">Enabled</span>{% else %}<span class="uk-text-muted">Disabled</span>{% endif %}</span></div>
+                    <a class="uk-button uk-button-primary uk-width-1-1 uk-margin-top" href="{% url 'admin_panel:site_config' %}">Edit configuration</a>
+                </div>
+            </div>
+            <div class="uk-card uk-card-default">
+                <div class="uk-card-body">
+                    <h2 class="uk-h5">Recent sign-ins</h2>
+                    <ul class="uk-list uk-list-divider uk-margin-remove">
+                        {% for log in recent_logs %}
+                            <li>
+                                <div class="uk-text-small">{{ log.user.email }}</div>
+                                <div class="uk-text-muted uk-text-small">{{ log.created_at|date:"d M Y, H:i" }}{% if log.ip %} - {{ log.ip }}{% endif %}</div>
+                            </li>
+                        {% empty %}
+                            <li class="uk-text-muted">No sign-ins recorded.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

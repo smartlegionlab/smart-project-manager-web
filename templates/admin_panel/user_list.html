@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: users"></span>
+            <div>
+                <h1 class="uk-h3 uk-margin-remove-bottom">Users</h1>
+                <div class="uk-text-muted">Account state, verification and security</div>
+            </div>
+        </div>
+        <a class="uk-button uk-button-default" href="{% url 'admin_panel:dashboard' %}">Back to admin panel</a>
+    </div>
+
+    <div class="app-toolbar uk-margin-bottom">
+        <form method="get" class="uk-flex uk-flex-middle app-search">
+            <span class="uk-margin-small-right uk-text-muted" uk-icon="icon: search"></span>
+            <input class="uk-input" type="search" name="q" value="{{ query }}" placeholder="Search by email or name" aria-label="Search users">
+            <input type="hidden" name="state" value="{{ state }}">
+        </form>
+        <div class="app-chips">
+            <a class="app-chip {% if state == 'all' %}is-active{% endif %}" href="?state=all{% if query %}&amp;q={{ query|urlencode }}{% endif %}">All</a>
+            <a class="app-chip {% if state == 'active' %}is-active{% endif %}" href="?state=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Active</a>
+            <a class="app-chip {% if state == 'blocked' %}is-active{% endif %}" href="?state=blocked{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Disabled</a>
+            <a class="app-chip {% if state == 'unverified' %}is-active{% endif %}" href="?state=unverified{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Unverified</a>
+            <a class="app-chip {% if state == 'staff' %}is-active{% endif %}" href="?state=staff{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Superusers</a>
+        </div>
+    </div>
+
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body uk-padding-remove-top uk-table-responsive">
+            <table class="uk-table uk-table-divider uk-table-middle">
+                <thead><tr><th>User</th><th>Registered</th><th>Last activity</th><th>State</th><th class="uk-text-right">Actions</th></tr></thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'admin_panel:user_detail' user.pk %}">{{ user.full_name|default:user.email }}</a>
+                                <div class="uk-text-muted uk-text-small">{{ user.email }}</div>
+                            </td>
+                            <td>{{ user.created_at|date:"d M Y" }}</td>
+                            <td>{{ user.last_activity|date:"d M Y, H:i" }}</td>
+                            <td>
+                                {% if user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
+                                {% if user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% endif %}
+                                {% if user.is_2fa_enabled %}<span class="uk-label uk-label-warning">2FA</span>{% endif %}
+                                {% if user.is_superuser %}<span class="uk-label uk-label-danger">Admin</span>{% endif %}
+                            </td>
+                            <td class="uk-text-right">
+                                <a class="uk-button uk-button-small uk-button-default" href="{% url 'admin_panel:user_detail' user.pk %}">Open</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="uk-text-muted">No users match the current filter.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
