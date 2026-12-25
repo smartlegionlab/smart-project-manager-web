@@ -7,9 +7,42 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     env:
       SECRET_KEY: ci-test-secret-key-with-more-than-fifty-characters-000000
       DEBUG: "True"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Django system checks
+        run: python manage.py check
+
+      - name: Run test suite
+        run: python manage.py test
+
+  deploy-check:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_ENV: production
+      DEBUG: "False"
+      SECRET_KEY: ci-production-check-secret-key-with-more-than-fifty-characters
+      ALLOWED_HOSTS: example.com
+      SECURE_SSL_REDIRECT: "True"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,8 +58,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Django system checks
-        run: python manage.py check
+      - name: Run production deployment checks
+        run: python manage.py check --deploy
 
-      - name: Run test suite
-        run: python manage.py test
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip-audit -r requirements.txt
