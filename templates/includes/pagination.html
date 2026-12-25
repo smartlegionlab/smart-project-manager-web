@@ -1,0 +1,13 @@
+{% if page_obj.paginator.num_pages > 1 %}
+    <div class="app-pagination uk-margin-top uk-flex uk-flex-middle uk-flex-between uk-flex-wrap">
+        <span class="uk-text-muted uk-text-small">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}, {{ page_obj.paginator.count }} total</span>
+        <ul class="uk-pagination uk-margin-remove-bottom">
+            {% if page_obj.has_previous %}
+                <li><a href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if state %}state={{ state }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <li><a href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if state %}state={{ state }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </div>
+{% endif %}

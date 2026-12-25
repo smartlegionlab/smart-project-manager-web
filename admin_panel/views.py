@@ -1,26 +1,21 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import User, UserAuthLog
 from admin_panel.decorators import superuser_required
+from admin_panel.selectors import dashboard_counters, user_content_counters
 from core.forms import SiteConfigForm
 from core.models import SiteConfig
-from projects.models import Idea, Project, Subtask, Task
+from projects.models import Project
 
 
 @superuser_required
 def dashboard_view(request):
     context = {
-        'user_count': User.objects.count(),
-        'active_user_count': User.objects.filter(is_active=True).count(),
-        'verified_user_count': User.objects.filter(is_email_verified=True).count(),
-        'two_factor_user_count': User.objects.filter(is_2fa_enabled=True).count(),
-        'project_count': Project.objects.count(),
-        'task_count': Task.objects.count(),
-        'subtask_count': Subtask.objects.count(),
-        'idea_count': Idea.objects.count(),
+        **dashboard_counters(),
         'recent_users': User.objects.order_by('-created_at')[:5],
         'recent_logs': UserAuthLog.objects.select_related('user')[:8],
         'config': SiteConfig.load(),
@@ -61,10 +56,12 @@ def user_list_view(request):
         users = users.filter(is_email_verified=False)
     elif state == 'staff':
         users = users.filter(is_superuser=True)
+    paginator = Paginator(users.order_by('-created_at'), 25)
+    page_obj = paginator.get_page(request.GET.get('page'))
     return render(
         request,
         'admin_panel/user_list.html',
-        {'users': users, 'query': query, 'state': state},
+        {'users': page_obj, 'page_obj': page_obj, 'query': query, 'state': state},
     )
 
 
@@ -78,9 +75,7 @@ def user_detail_view(request, pk):
             'target_user': user,
             'auth_logs': UserAuthLog.objects.filter(user=user)[:20],
             'projects': Project.objects.filter(owner=user)[:20],
-            'project_count': Project.objects.filter(owner=user).count(),
-            'task_count': Task.objects.filter(project__owner=user).count(),
-            'idea_count': Idea.objects.filter(owner=user).count(),
+            **user_content_counters(user),
         },
     )
 
@@ -120,7 +115,13 @@ def auth_log_list_view(request):
     logs = UserAuthLog.objects.select_related('user')
     if query:
         logs = logs.filter(Q(user__email__icontains=query) | Q(ip__icontains=query))
-    return render(request, 'admin_panel/auth_logs.html', {'logs': logs[:200], 'query': query})
+    paginator = Paginator(logs, 50)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(
+        request,
+        'admin_panel/auth_logs.html',
+        {'logs': page_obj, 'page_obj': page_obj, 'query': query},
+    )
 
 
 @superuser_required
