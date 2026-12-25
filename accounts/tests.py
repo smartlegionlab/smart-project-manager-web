@@ -3,11 +3,12 @@ from datetime import timedelta
 import pyotp
 from django.core import mail
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import EmailVerificationToken, PasswordResetToken, User, UserAuthLog
+from accounts.utils import get_client_ip
 from core.models import SiteConfig
 
 PASSWORD = 'StrongPass123!'
@@ -249,6 +250,16 @@ class TwoFactorTests(TestCase):
         response = self.client.post(reverse('accounts:two_factor_verify'), {'code': '000000'})
         self.assertContains(response, '4 attempt(s) remaining')
 
+    def test_failed_attempts_are_throttled_across_sessions(self):
+        self._enable_2fa()
+        self.client.logout()
+        for _ in range(5):
+            self.client.post(reverse('accounts:login'), {'email': self.user.email, 'password': PASSWORD})
+            self.client.post(reverse('accounts:two_factor_verify'), {'code': '000000'})
+        self.client.post(reverse('accounts:login'), {'email': self.user.email, 'password': PASSWORD})
+        response = self.client.get(reverse('accounts:two_factor_verify'))
+        self.assertRedirects(response, reverse('accounts:login'))
+
     def test_two_factor_skipped_when_globally_disabled(self):
         self._enable_2fa()
         self.config.two_factor_enabled = False
@@ -351,3 +362,26 @@ class ProfileTests(TestCase):
         )
         self.assertRedirects(response, reverse('accounts:login'))
         self.assertFalse(User.objects.filter(email=self.user.email).exists())
+
+
+class SecurityHeaderTests(TestCase):
+    def test_security_headers_are_present(self):
+        response = self.client.get(reverse('accounts:login'))
+        self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+        self.assertEqual(response['X-Frame-Options'], 'DENY')
+        self.assertEqual(response['Referrer-Policy'], 'same-origin')
+
+
+class ClientIpTests(TestCase):
+    def setUp(self):
+        self.request = RequestFactory().get('/')
+        self.request.META['REMOTE_ADDR'] = '192.0.2.10'
+        self.request.META['HTTP_X_FORWARDED_FOR'] = '203.0.113.5, 192.0.2.10'
+
+    def test_forwarded_for_is_ignored_by_default(self):
+        with override_settings(TRUST_X_FORWARDED_FOR=False):
+            self.assertEqual(get_client_ip(self.request), '192.0.2.10')
+
+    def test_forwarded_for_is_used_when_enabled(self):
+        with override_settings(TRUST_X_FORWARDED_FOR=True):
+            self.assertEqual(get_client_ip(self.request), '203.0.113.5')

@@ -428,3 +428,17 @@ class ImportServiceTests(TestCase):
         task = Task.objects.get()
         self.assertEqual(task.priority, Priority.LOW)
         self.assertIsNone(task.due_date)
+
+    def test_import_rejects_unsafe_links(self):
+        import_user_data(
+            self.user,
+            {
+                'projects': [
+                    {'name': 'Unsafe', 'link': 'javascript:alert(1)'},
+                    {'name': 'Safe', 'link': 'https://example.com/path'},
+                ],
+                'ideas': [],
+            },
+        )
+        self.assertEqual(Project.objects.get(name='Unsafe').link, '')
+        self.assertEqual(Project.objects.get(name='Safe').link, 'https://example.com/path')
