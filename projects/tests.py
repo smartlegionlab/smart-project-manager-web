@@ -112,8 +112,14 @@ class ProjectViewTests(TestCase):
 
     def test_project_create(self):
         response = self.client.post(
-            reverse('projects:create'),
-            {'name': 'New project', 'description': 'Desc', 'author': 'Author', 'link': 'https://example.com'},
+            reverse('projects:overview'),
+            {
+                'action': 'create_project',
+                'name': 'New project',
+                'description': 'Desc',
+                'author': 'Author',
+                'link': 'https://example.com',
+            },
         )
         project = Project.objects.get(name='New project')
         self.assertRedirects(response, reverse('projects:detail', args=[project.pk]))
@@ -165,8 +171,14 @@ class ProjectViewTests(TestCase):
 
     def test_task_create_and_quick_add(self):
         response = self.client.post(
-            reverse('projects:task_create', args=[self.project.pk]),
-            {'title': 'Design UI', 'description': 'Screens', 'priority': '2', 'due_date': ''},
+            reverse('projects:detail', args=[self.project.pk]),
+            {
+                'action': 'create_task',
+                'title': 'Design UI',
+                'description': 'Screens',
+                'priority': '2',
+                'due_date': '',
+            },
         )
         task = Task.objects.get(title='Design UI')
         self.assertRedirects(response, reverse('projects:task_detail', args=[task.pk]))
@@ -198,8 +210,8 @@ class ProjectViewTests(TestCase):
 
     def test_subtask_create_quick_add_toggle_delete(self):
         response = self.client.post(
-            reverse('projects:subtask_create', args=[self.task.pk]),
-            {'title': 'Detailed step', 'priority': '2'},
+            reverse('projects:task_detail', args=[self.task.pk]),
+            {'action': 'create_subtask', 'title': 'Detailed step', 'priority': '2'},
         )
         self.assertRedirects(response, reverse('projects:task_detail', args=[self.task.pk]))
 
@@ -239,11 +251,21 @@ class ProjectViewTests(TestCase):
         self.assertContains(response, 'Build API')
         self.assertNotContains(response, 'Done task')
 
+    def test_idea_create_from_modal(self):
+        response = self.client.post(
+            reverse('projects:ideas'),
+            {'action': 'create_idea', 'text': 'Captured from modal'},
+        )
+        self.assertRedirects(response, reverse('projects:ideas'))
+        self.assertTrue(Idea.objects.filter(owner=self.user, text='Captured from modal').exists())
+
+        response = self.client.get(reverse('projects:ideas'), {'new': 'idea'})
+        self.assertTrue(response.context['open_idea_modal'])
+
     def test_ideas_crud_and_conversion(self):
         idea = Idea.objects.create(owner=self.user, text='Big idea')
         response = self.client.get(reverse('projects:ideas'))
         self.assertContains(response, 'Big idea')
-
         response = self.client.post(
             reverse('projects:idea_to_task', args=[idea.pk]),
             {'project_id': self.project.pk},
