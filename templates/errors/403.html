@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-small uk-text-center">
+        <div class="app-empty">
+            <span class="app-empty-icon" uk-icon="icon: lock; ratio: 2"></span>
+            <h1 class="uk-h2">Access denied</h1>
+            <p>You do not have permission to open this page.</p>
+            <a class="uk-button uk-button-primary uk-margin-top" href="{% url 'projects:overview' %}">Back to workspace</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

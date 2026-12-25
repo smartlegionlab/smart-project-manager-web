@@ -1,0 +1,8 @@
+{% if form.non_field_errors %}
+    <div class="uk-alert uk-alert-danger" uk-alert>
+        {% for error in form.non_field_errors %}<p class="uk-margin-remove">{{ error }}</p>{% endfor %}
+    </div>
+{% endif %}
+{% for field in form %}
+    {% include 'partials/field.html' with field=field %}
+{% endfor %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Server error{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-small uk-text-center">
+        <div class="app-empty">
+            <span class="app-empty-icon" uk-icon="icon: warning; ratio: 2"></span>
+            <h1 class="uk-h2">Something went wrong</h1>
+            <p>The server could not complete the request. Try again later.</p>
+            <a class="uk-button uk-button-primary uk-margin-top" href="{% url 'landing' %}">Go to start page</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

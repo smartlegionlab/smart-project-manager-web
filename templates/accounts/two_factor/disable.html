@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Disable two-factor authentication{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-small">
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <h1 class="uk-h3">Disable two-factor authentication</h1>
+                <div class="uk-alert uk-alert-danger" uk-alert>
+                    Without two-factor authentication your password becomes the only protection. Backup codes will be deleted.
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/form.html' with form=form %}
+                    <div class="app-form-actions">
+                        <button class="uk-button uk-button-danger" type="submit">Disable two-factor</button>
+                        <a class="uk-button uk-button-default" href="{% url 'accounts:two_factor_manage' %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

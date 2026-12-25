@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Two-factor authentication{% endblock %}
+{% block content %}
+<section class="app-auth">
+    <div class="uk-container">
+        <div class="uk-card uk-card-default app-auth-card">
+            <div class="uk-card-body">
+                <div class="app-auth-logo"><span uk-icon="icon: lock; ratio: 1.8"></span></div>
+                <h1 class="uk-h3 app-auth-title">Two-factor authentication</h1>
+                <p class="uk-text-muted uk-text-center">Signed in as {{ pending_user.email }}. Enter the code from your authenticator app or a backup code.</p>
+                <form class="app-auth-form" method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/form.html' with form=form %}
+                    <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
+                        <span class="uk-margin-small-right" uk-icon="icon: sign-in"></span>Verify
+                    </button>
+                </form>
+                <p class="app-auth-foot uk-margin-small-top">{{ remaining_attempts }} attempt(s) remaining.</p>
+                <p class="app-auth-foot"><a href="{% url 'accounts:login' %}">Cancel and sign in again</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

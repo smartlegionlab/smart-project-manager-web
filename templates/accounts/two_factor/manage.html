@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Two-factor authentication{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-large">
+        <div class="app-list-head uk-margin-bottom">
+            <div class="app-list-head-left">
+                <span class="app-stat-icon" uk-icon="icon: lock"></span>
+                <div>
+                    <h1 class="uk-h3 uk-margin-remove-bottom">Two-factor authentication</h1>
+                    <div class="uk-text-muted">Manage TOTP and backup codes</div>
+                </div>
+            </div>
+        </div>
+        <div class="app-detail-grid">
+            <div class="uk-card uk-card-default">
+                <div class="uk-card-body">
+                    {% if is_2fa_enabled %}
+                        <span class="uk-label uk-label-success">Enabled</span>
+                        <p class="uk-text-muted uk-margin-top">Sign-in requires a TOTP code from your authenticator app or a backup code.</p>
+                        <div class="app-info-row">
+                            <span class="app-info-label"><span uk-icon="icon: key"></span>Backup codes remaining</span>
+                            <span class="app-info-value">{{ backup_code_count }}</span>
+                        </div>
+                        <div class="app-form-actions">
+                            <form method="post" class="app-form-inline js-confirm" data-message="Generate new backup codes? Existing codes stop working.">
+                                {% csrf_token %}
+                                <button class="uk-button uk-button-default" type="submit" name="regenerate_backup_codes" value="1">
+                                    <span class="uk-margin-small-right" uk-icon="icon: refresh"></span>Regenerate backup codes
+                                </button>
+                            </form>
+                            <a class="uk-button uk-button-danger" href="{% url 'accounts:two_factor_disable' %}">Disable two-factor</a>
+                        </div>
+                    {% else %}
+                        <span class="uk-label">Disabled</span>
+                        <p class="uk-text-muted uk-margin-top">Two-factor authentication is not enabled for your account. Enable it to require a second factor at sign-in.</p>
+                        <a class="uk-button uk-button-primary" href="{% url 'accounts:two_factor_setup' %}">
+                            <span class="uk-margin-small-right" uk-icon="icon: lock"></span>Enable two-factor
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="uk-card uk-card-default">
+                <div class="uk-card-body">
+                    <h2 class="uk-h5">How it works</h2>
+                    <ul class="uk-list uk-list-divider">
+                        <li><span class="uk-margin-small-right uk-text-primary" uk-icon="icon: check"></span>Codes rotate every 30 seconds.</li>
+                        <li><span class="uk-margin-small-right uk-text-primary" uk-icon="icon: check"></span>Backup codes are single use and stored hashed.</li>
+                        <li><span class="uk-margin-small-right uk-text-primary" uk-icon="icon: check"></span>Five failed attempts cancel the sign-in session.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

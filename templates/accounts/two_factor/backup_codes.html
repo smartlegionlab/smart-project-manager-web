@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Backup codes{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-small">
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <h1 class="uk-h3">Save your backup codes</h1>
+                <div class="uk-alert uk-alert-warning" uk-alert>
+                    Each code can be used once. Store them offline. They are shown only on this page.
+                </div>
+                <div class="app-backup-grid uk-margin">
+                    {% for code in backup_codes %}
+                        <code class="app-backup-code">{{ code }}</code>
+                    {% endfor %}
+                </div>
+                <div class="app-form-actions">
+                    <button class="uk-button uk-button-default" type="button" id="printCodes"><span class="uk-margin-small-right" uk-icon="icon: print"></span>Print</button>
+                    <a class="uk-button uk-button-primary" href="{% url 'accounts:two_factor_manage' %}">I saved the codes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+    document.getElementById('printCodes').addEventListener('click', function () { window.print(); });
+</script>
+{% endblock %}

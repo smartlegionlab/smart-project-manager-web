@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-small">
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <h1 class="uk-h3 app-text-danger">Delete account</h1>
+                <div class="uk-alert uk-alert-danger" uk-alert>
+                    This action is permanent. All projects, tasks, subtasks and ideas owned by this account will be deleted.
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/form.html' with form=form %}
+                    <div class="app-form-actions">
+                        <button class="uk-button uk-button-danger" type="submit">Delete account permanently</button>
+                        <a class="uk-button uk-button-default" href="{% url 'accounts:profile' %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-large">
+        <div class="app-profile-hero uk-margin-bottom">
+            <div class="app-phero">
+                <div class="app-phero-info">
+                    <span class="app-avatar app-avatar-xl">{{ request.user.initials }}</span>
+                    <div>
+                        <h1 class="uk-h2 uk-margin-remove">{{ request.user.full_name|default:request.user.email }}</h1>
+                        <div class="uk-text-muted">{{ request.user.email }}</div>
+                        <div class="uk-margin-small-top">
+                            <span class="uk-label {% if request.user.is_superuser %}uk-label-danger{% else %}uk-label-success{% endif %}">
+                                {% if request.user.is_superuser %}Administrator{% else %}Member{% endif %}
+                            </span>
+                            {% if request.user.is_email_verified %}
+                                <span class="uk-label uk-label-success uk-margin-small-left">Email verified</span>
+                            {% else %}
+                                <span class="uk-label uk-label-warning uk-margin-small-left">Email not verified</span>
+                            {% endif %}
+                            {% if request.user.is_2fa_enabled %}
+                                <span class="uk-label uk-label-success uk-margin-small-left">2FA enabled</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="app-phero-actions">
+                    <a class="uk-button uk-button-default" href="{% url 'accounts:profile_update' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Edit profile</a>
+                    <a class="uk-button uk-button-default" href="{% url 'accounts:password_change' %}"><span class="uk-margin-small-right" uk-icon="icon: key"></span>Change password</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-stat-grid app-section">
+            <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Projects</span><span class="app-stat-value">{{ stats.projects }}</span><span class="app-stat-sub">{{ stats.ideas }} ideas captured</span></div>
+            <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Tasks</span><span class="app-stat-value">{{ stats.tasks }}</span><span class="app-stat-sub">{{ stats.completed_tasks }} completed</span></div>
+            <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Subtasks</span><span class="app-stat-value">{{ stats.subtasks }}</span><span class="app-stat-sub">{{ stats.subtask_completion_rate }}% complete</span></div>
+            <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Task completion</span><span class="app-stat-value">{{ stats.task_completion_rate }}%</span><span class="app-stat-sub">{{ stats.active_tasks }} active tasks</span></div>
+        </div>
+
+        <div class="app-detail-grid">
+            <div class="uk-card uk-card-default">
+                <div class="uk-card-header"><h2 class="uk-h5 uk-margin-remove">Recent sign-ins</h2></div>
+                <div class="uk-card-body uk-padding-remove-top">
+                    {% if auth_logs %}
+                        <table class="uk-table uk-table-divider uk-table-middle uk-margin-remove">
+                            <thead><tr><th>Time</th><th>IP address</th><th>Client</th></tr></thead>
+                            <tbody>
+                                {% for log in auth_logs %}
+                                    <tr>
+                                        <td>{{ log.created_at|date:"d.m.Y H:i" }}</td>
+                                        <td>{% if log.ip %}<code class="app-code">{{ log.ip }}</code>{% else %}<span class="uk-text-muted">Unknown</span>{% endif %}</td>
+                                        <td class="uk-text-muted app-log-agent">{{ log.user_agent|default:"Unknown"|truncatechars:70 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="uk-text-muted uk-margin-top">No sign-in history yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <div class="uk-card uk-card-default uk-margin-bottom">
+                    <div class="uk-card-body">
+                        <h2 class="uk-h5">Security</h2>
+                        <div class="app-info-row">
+                            <span class="app-info-label"><span uk-icon="icon: mail"></span>Email verification</span>
+                            <span class="app-info-value">{% if request.user.is_email_verified %}Verified{% else %}Pending{% endif %}</span>
+                        </div>
+                        <div class="app-info-row">
+                            <span class="app-info-label"><span uk-icon="icon: lock"></span>Two-factor</span>
+                            <span class="app-info-value">{% if request.user.is_2fa_enabled %}Enabled{% else %}Disabled{% endif %}</span>
+                        </div>
+                        {% if site_config.two_factor_enabled %}
+                            <a class="uk-button uk-button-default uk-width-1-1 uk-margin-top" href="{% if request.user.is_2fa_enabled %}{% url 'accounts:two_factor_manage' %}{% else %}{% url 'accounts:two_factor_setup' %}{% endif %}">
+                                {% if request.user.is_2fa_enabled %}Manage two-factor{% else %}Enable two-factor{% endif %}
+                            </a>
+                        {% endif %}
+                        {% if request.user.is_email_verified == False and site_config.email_verification_enabled %}
+                            <a class="uk-button uk-button-primary uk-width-1-1 uk-margin-small-top" href="{% url 'accounts:resend_verification' %}">Resend confirmation</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="uk-card uk-card-default">
+                    <div class="uk-card-body">
+                        <h2 class="uk-h5">Danger zone</h2>
+                        <p class="uk-text-muted uk-text-small">Deleting the account permanently removes projects, tasks, subtasks and ideas.</p>
+                        <a class="uk-button uk-button-danger uk-width-1-1" href="{% url 'accounts:account_delete' %}">Delete account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

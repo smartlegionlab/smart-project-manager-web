@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_config.name|default:"Smart Project Manager" }}{% endblock %}</title>
+    <link href="{% static 'uikit/css/uikit.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+    {% block css %}{% endblock %}
+</head>
+<body class="app-body">
+<header class="app-header">
+    <div class="uk-container uk-container-expand">
+        <nav class="uk-navbar uk-navbar-container uk-navbar-transparent" uk-navbar>
+            <div class="uk-navbar-left">
+                <a class="uk-navbar-toggle uk-hidden@m app-burger" href="#offcanvas-menu" uk-toggle>
+                    <span uk-navbar-toggle-icon></span>
+                </a>
+                <a class="uk-logo app-logo" href="{% url 'landing' %}">
+                    <svg class="app-logo-mark" viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M7 9h6M7 13h10M7 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="17.5" cy="8.5" r="1.5" fill="currentColor"/>
+                    </svg>
+                    <span class="app-logo-text">Smart <span class="app-logo-accent">Projects</span></span>
+                </a>
+            </div>
+            <div class="uk-navbar-right">
+                <ul class="uk-navbar-nav uk-visible@m">
+                    {% if request.user.is_authenticated %}
+                        <li class="{% if request.resolver_match.url_name == 'overview' %}uk-active{% endif %}">
+                            <a href="{% url 'projects:overview' %}"><span class="uk-margin-small-right" uk-icon="icon: grid"></span>Overview</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'ideas' %}uk-active{% endif %}">
+                            <a href="{% url 'projects:ideas' %}"><span class="uk-margin-small-right" uk-icon="icon: bolt"></span>Ideas</a>
+                        </li>
+                        <li>
+                            <a href="#" class="app-palette-trigger"><span class="uk-margin-small-right" uk-icon="icon: search"></span>Search</a>
+                        </li>
+                        {% if request.user.is_superuser %}
+                            <li class="{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'site_config' or request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'auth_logs' %}uk-active{% endif %}">
+                                <a href="{% url 'admin_panel:dashboard' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Admin</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                {% if request.user.is_authenticated %}
+                    <div class="uk-navbar-item uk-visible@m">
+                        <button class="uk-button uk-button-default app-user-btn" type="button">
+                            <span class="app-avatar">{{ request.user.initials }}</span>
+                            <span>{{ request.user.full_name|default:request.user.email }}</span>
+                            <span uk-icon="icon: triangle-down"></span>
+                        </button>
+                        <div uk-dropdown="mode: click; pos: bottom-right">
+                            <ul class="uk-nav uk-dropdown-nav">
+                                <li><a href="{% url 'accounts:profile' %}"><span class="uk-margin-small-right" uk-icon="icon: user"></span>Profile</a></li>
+                                <li><a href="{% url 'accounts:profile_update' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Settings</a></li>
+                                <li><a href="{% url 'accounts:password_change' %}"><span class="uk-margin-small-right" uk-icon="icon: key"></span>Change password</a></li>
+                                {% if site_config.two_factor_enabled %}
+                                    <li><a href="{% if request.user.is_2fa_enabled %}{% url 'accounts:two_factor_manage' %}{% else %}{% url 'accounts:two_factor_setup' %}{% endif %}"><span class="uk-margin-small-right" uk-icon="icon: lock"></span>Two-factor authentication</a></li>
+                                {% endif %}
+                                {% if request.user.is_superuser %}
+                                    <li class="uk-nav-divider"></li>
+                                    <li><a href="{% url 'admin_panel:dashboard' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Admin panel</a></li>
+                                    <li><a target="_blank" rel="noopener noreferrer" href="{% url 'admin:index' %}"><span class="uk-margin-small-right" uk-icon="icon: desktop"></span>Django admin</a></li>
+                                {% endif %}
+                                <li class="uk-nav-divider"></li>
+                                <li><a href="{% url 'accounts:logout' %}"><span class="uk-margin-small-right" uk-icon="icon: sign-out"></span>Sign out</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="uk-navbar-item uk-visible@m">
+                        <a class="uk-button uk-button-primary" href="{% url 'accounts:login' %}"><span class="uk-margin-small-right" uk-icon="icon: sign-in"></span>Sign in</a>
+                    </div>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>
+
+{% if messages %}
+    <div id="django-messages" hidden>
+        {% for message in messages %}
+            <div data-status="{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}primary{% else %}success{% endif %}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var container = document.getElementById('django-messages');
+            if (!container) return;
+            container.querySelectorAll('[data-status]').forEach(function (el) {
+                UIkit.notification({ message: el.textContent.trim(), status: el.getAttribute('data-status'), pos: 'bottom-right', timeout: 5000 });
+            });
+            container.remove();
+        });
+    </script>
+{% endif %}
+
+<div class="uk-grid-collapse app-page" uk-grid>
+    {% block sidebar %}
+        {% if request.user.is_authenticated %}
+            <aside class="uk-visible@m uk-width-1-5@xl uk-width-1-4@l uk-width-1-3@m app-sidebar">
+                <div>
+                    <nav aria-label="Main navigation">
+                        <ul class="uk-nav uk-nav-default app-side-nav">
+                            <li class="uk-nav-header app-nav-header">Workspace</li>
+                            <li class="{% if request.resolver_match.url_name == 'overview' %}uk-active{% endif %}">
+                                <a href="{% url 'projects:overview' %}"><span uk-icon="icon: grid"></span><span>Overview</span></a>
+                            </li>
+                            <li class="{% if request.resolver_match.url_name == 'ideas' or request.resolver_match.url_name == 'idea_create' or request.resolver_match.url_name == 'idea_update' %}uk-active{% endif %}">
+                                <a href="{% url 'projects:ideas' %}"><span uk-icon="icon: bolt"></span><span>Ideas</span></a>
+                            </li>
+                            <li class="uk-nav-header app-nav-header">Projects</li>
+                            {% for project in nav_projects %}
+                                <li class="{% if request.resolver_match.kwargs.pk == project.pk and request.resolver_match.url_name == 'detail' %}uk-active{% endif %}">
+                                    <a href="{% url 'projects:detail' project.pk %}"><span uk-icon="icon: folder"></span><span class="app-side-project">{{ project.name }}</span></a>
+                                </li>
+                            {% empty %}
+                                <li class="app-side-empty">No projects yet</li>
+                            {% endfor %}
+                            <li>
+                                <a href="{% url 'projects:create' %}"><span uk-icon="icon: plus"></span><span>New project</span></a>
+                            </li>
+                            <li class="uk-nav-header app-nav-header">Account</li>
+                            <li class="{% if request.resolver_match.url_name == 'profile' %}uk-active{% endif %}">
+                                <a href="{% url 'accounts:profile' %}"><span uk-icon="icon: user"></span><span>Profile</span></a>
+                            </li>
+                            <li class="{% if request.resolver_match.url_name == 'profile_update' %}uk-active{% endif %}">
+                                <a href="{% url 'accounts:profile_update' %}"><span uk-icon="icon: settings"></span><span>Settings</span></a>
+                            </li>
+                            {% if site_config.two_factor_enabled %}
+                                <li class="{% if request.resolver_match.url_name == 'two_factor_manage' or request.resolver_match.url_name == 'two_factor_setup' or request.resolver_match.url_name == 'two_factor_disable' %}uk-active{% endif %}">
+                                    {% if request.user.is_2fa_enabled %}
+                                        <a href="{% url 'accounts:two_factor_manage' %}"><span uk-icon="icon: lock"></span><span>Two-factor</span></a>
+                                    {% else %}
+                                        <a href="{% url 'accounts:two_factor_setup' %}"><span uk-icon="icon: lock"></span><span>Enable 2FA</span></a>
+                                    {% endif %}
+                                </li>
+                            {% endif %}
+                            <li class="{% if request.resolver_match.url_name == 'password_change' %}uk-active{% endif %}">
+                                <a href="{% url 'accounts:password_change' %}"><span uk-icon="icon: key"></span><span>Change password</span></a>
+                            </li>
+                            {% if request.user.is_superuser %}
+                                <li class="uk-nav-header app-nav-header">Admin</li>
+                                <li class="{% if request.resolver_match.url_name == 'dashboard' %}uk-active{% endif %}">
+                                    <a href="{% url 'admin_panel:dashboard' %}"><span uk-icon="icon: settings"></span><span>Admin panel</span></a>
+                                </li>
+                                <li><a target="_blank" rel="noopener noreferrer" href="{% url 'admin:index' %}"><span uk-icon="icon: desktop"></span><span>Django admin</span></a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                <div class="app-side-foot">
+                    <button class="uk-button uk-button-default uk-width-1-1 app-palette-trigger" type="button">
+                        <span class="uk-margin-small-right" uk-icon="icon: search"></span>Search <span class="app-kbd">Ctrl K</span>
+                    </button>
+                </div>
+            </aside>
+        {% endif %}
+    {% endblock %}
+    <main class="uk-width-expand app-main">
+        {% block main %}{% block content %}{% endblock %}{% endblock %}
+    </main>
+</div>
+
+<div id="offcanvas-menu" uk-offcanvas="overlay: true">
+    <div class="uk-offcanvas-bar">
+        <div class="app-menu-head">
+            <a class="uk-logo app-logo" href="{% url 'landing' %}">
+                <svg class="app-logo-mark" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M7 9h6M7 13h10M7 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="app-logo-text">Smart <span class="app-logo-accent">Projects</span></span>
+            </a>
+            <a class="uk-offcanvas-close" href="#" uk-close></a>
+        </div>
+        {% if request.user.is_authenticated %}
+            <div class="app-menu-user">
+                <span class="app-avatar app-avatar-lg">{{ request.user.initials }}</span>
+                <div class="app-menu-user-meta">
+                    <div class="app-menu-user-name">{{ request.user.full_name|default:request.user.email }}</div>
+                    <div class="app-menu-user-role">{% if request.user.is_superuser %}Administrator{% else %}Member{% endif %}</div>
+                </div>
+            </div>
+            <ul class="uk-nav uk-nav-default app-side-nav">
+                <li><a href="{% url 'projects:overview' %}"><span uk-icon="icon: grid"></span><span>Overview</span></a></li>
+                <li><a href="{% url 'projects:ideas' %}"><span uk-icon="icon: bolt"></span><span>Ideas</span></a></li>
+                <li><a href="{% url 'projects:create' %}"><span uk-icon="icon: plus"></span><span>New project</span></a></li>
+                <li class="uk-nav-header app-nav-header">Account</li>
+                <li><a href="{% url 'accounts:profile' %}"><span uk-icon="icon: user"></span><span>Profile</span></a></li>
+                <li><a href="{% url 'accounts:profile_update' %}"><span uk-icon="icon: settings"></span><span>Settings</span></a></li>
+                {% if site_config.two_factor_enabled %}
+                    <li><a href="{% if request.user.is_2fa_enabled %}{% url 'accounts:two_factor_manage' %}{% else %}{% url 'accounts:two_factor_setup' %}{% endif %}"><span uk-icon="icon: lock"></span><span>Two-factor</span></a></li>
+                {% endif %}
+                {% if request.user.is_superuser %}
+                    <li class="uk-nav-header app-nav-header">Admin</li>
+                    <li><a href="{% url 'admin_panel:dashboard' %}"><span uk-icon="icon: settings"></span><span>Admin panel</span></a></li>
+                {% endif %}
+                <li class="uk-nav-divider"></li>
+                <li><a href="{% url 'accounts:logout' %}"><span uk-icon="icon: sign-out"></span><span>Sign out</span></a></li>
+            </ul>
+        {% else %}
+            <ul class="uk-nav uk-nav-default app-side-nav">
+                <li><a href="{% url 'accounts:login' %}"><span uk-icon="icon: sign-in"></span><span>Sign in</span></a></li>
+                <li><a href="{% url 'accounts:register' %}"><span uk-icon="icon: user"></span><span>Create account</span></a></li>
+            </ul>
+        {% endif %}
+    </div>
+</div>
+
+<footer class="app-footer">
+    <div class="uk-container uk-container-expand">
+        <div class="app-footer-bottom">
+            <span>{{ site_config.name|default:"Smart Project Manager" }} {{ app_version }}</span>
+            <span>&copy; {% now "Y" %} {{ app_author }}. All rights reserved.</span>
+        </div>
+    </div>
+</footer>
+
+<div hidden id="appCsrf">{% csrf_token %}</div>
+
+<div id="appConfirmModal" uk-modal="bg-close: false">
+    <div class="uk-modal-dialog uk-modal-body">
+        <h2 class="uk-modal-title">Confirm action</h2>
+        <p class="uk-text-muted" data-confirm-text>Are you sure?</p>
+        <div class="uk-text-right uk-margin-top">
+            <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+            <button class="uk-button uk-button-danger" type="button" data-confirm-accept>Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div id="appPalette" uk-modal>
+    <div class="uk-modal-dialog app-palette">
+        <button class="uk-modal-close-default" type="button" uk-close></button>
+        <div class="app-palette-head">
+            <span uk-icon="icon: search"></span>
+            <input id="appPaletteInput" class="uk-input app-palette-input" type="text" placeholder="Search projects, tasks, subtasks and ideas" autocomplete="off">
+        </div>
+        <div id="appPaletteResults" class="app-palette-results">
+            <div class="app-palette-hint">Type at least two characters to search.</div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'uikit/js/uikit.min.js' %}"></script>
+<script src="{% static 'uikit/js/uikit-icons.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block js %}{% endblock %}
+</body>
+</html>
