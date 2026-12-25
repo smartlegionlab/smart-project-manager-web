@@ -397,6 +397,10 @@ python manage.py check --deploy
 
 Delivery status and acceptance criteria are tracked in [ROADMAP.md](ROADMAP.md).
 
+## Changelog
+
+Release notes are tracked in [CHANGELOG.md](CHANGELOG.md).
+
 ---
 
 ## Support
