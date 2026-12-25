@@ -24,7 +24,7 @@ The format follows Keep a Changelog and Semantic Versioning.
 
 ### Changed
 
-- Database reads go through `projects/selectors.py` and scalar-subquery statistics instead of per-object properties.
+- Page reads go through `projects/selectors.py` with explicit eager loading; statistics use scalar subqueries instead of one aggregate query per counter.
 - Container command honours `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT` and `PORT`, serves a readiness healthcheck and keeps running as the non-root `app` user.
 - The local compose file now requires `SECRET_KEY` and defaults `ALLOWED_HOSTS` to `localhost,127.0.0.1` instead of `*`.
 - README points to the operator documentation and documents the new environment variables.
