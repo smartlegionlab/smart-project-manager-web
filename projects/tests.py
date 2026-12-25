@@ -150,6 +150,15 @@ class ProjectViewTests(TestCase):
         self.assertFalse(Project.objects.filter(pk=self.project.pk).exists())
         self.assertEqual(Task.objects.count(), 0)
 
+    def test_workspace_pages_use_shared_ui_components(self):
+        response = self.client.get(reverse('projects:detail', args=[self.project.pk]))
+        self.assertContains(response, 'app-title-row')
+        self.assertContains(response, 'app-dropdown-toggle')
+
+        response = self.client.get(reverse('projects:task_detail', args=[self.task.pk]))
+        self.assertContains(response, 'app-title-row')
+        self.assertContains(response, 'app-dropdown-toggle')
+
     def test_other_user_cannot_access_project(self):
         other_project = Project.objects.create(owner=self.other, name='Secret')
         response = self.client.get(reverse('projects:detail', args=[other_project.pk]))
