@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and Semantic Versioning.
 
+## [1.0.2] - 2026-12-26
+
+### Fixed
+
+- Removed horizontal overflow at 320, 360, 390, 768 and 1280 px across Overview, project workspace, task inspector, Ideas, profile, admin panel, authentication pages and action dialogs.
+- Replaced the footer UIkit grid with a CSS grid to eliminate negative margins and reflow it into one column on narrow screens.
+- Long project names, task titles, idea text, descriptions, author names, links, breadcrumbs, emails and table cells now wrap inside their containers instead of leaving the block.
+- Project cards and detail grids no longer expand beyond the viewport because of unbreakable content.
+- Task side metadata wraps on mobile, and the row action menu stays inside the viewport.
+- The off-canvas width is capped at the viewport width minus 40 px, and modal dialogs scroll within the viewport height.
+
+### Security
+
+- Added explicit security headers: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and a same-origin opener policy.
+- HttpOnly session and CSRF cookies with `SameSite=Lax`.
+- `X-Forwarded-For` is ignored unless `TRUST_X_FORWARDED_FOR=True`, and forwarded addresses are validated before use.
+- Imported project links are restricted to HTTP and HTTPS schemes.
+- Login throttling now includes a per-IP ceiling in addition to per-email limits.
+- Two-factor failures are throttled per user and IP across sessions with a 15-minute window.
+- Production deploy checks pass with no warnings when HTTPS settings and a unique secret key are configured.
+
+### Added
+
+- Regression tests for security headers, client IP resolution, unsafe import links and cross-session 2FA throttling.
+
 ## [1.0.1] - 2026-12-26
 
 ### Changed

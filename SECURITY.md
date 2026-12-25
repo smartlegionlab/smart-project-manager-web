@@ -26,6 +26,8 @@ A response with triage status is provided as soon as possible. Confirmed issues 
 - Set a unique `SECRET_KEY` and `DEBUG=False`.
 - Serve the application over HTTPS and set `SECURE_SSL_REDIRECT=True`.
 - Restrict `ALLOWED_HOSTS` to the deployment host names.
+- Set `TRUST_X_FORWARDED_FOR=True` only when a controlled reverse proxy overwrites the header.
+- Use a shared cache backend when running multiple workers so login and 2FA throttling is global.
 - Enable email verification and two-factor authentication when the installation is reachable by untrusted users.
 - Protect the database, backups and `.env` file with restrictive permissions.
 - Keep Python, Django and the dependencies from `requirements.txt` patched.

@@ -144,7 +144,7 @@ Smart Project Manager Web is a multi-user web application for hierarchical proje
 - [x] Lint pass and Django system checks.
 - [x] README with architecture, installation, configuration, deployment, API and usage.
 - [x] Roadmap status synchronized with delivered scope.
-- [x] Version 1.0.1 release commit and tag.
+- [x] Version 1.0.2 release commit and tag.
 
 ## 5. Acceptance Criteria
 

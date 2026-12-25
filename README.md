@@ -44,6 +44,7 @@ The interface is fully in English and uses a dark UIkit 3 theme. The backend is 
 - Ideas workspace with quick capture, search and conversion of an idea into a project or a task.
 - Sidebar with the project list, responsive off-canvas navigation on narrow screens.
 - Creation dialogs for projects, tasks, subtasks and ideas open in place without leaving the current workspace.
+- Responsive layout from 320 px: action rows wrap, long names and descriptions break inside cards, tables scroll inside their containers and the footer reflows to a single column.
 - Command palette and global search over projects, tasks, subtasks and ideas, opened with `Ctrl+K`.
 - Confirmation dialogs for destructive actions and toast notifications for mutations.
 
@@ -230,8 +231,9 @@ Restore with `python manage.py loaddata backup.json`.
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | empty | SMTP credentials. |
 | `DEFAULT_FROM_EMAIL` | `noreply@localhost` | Sender address. |
 | `SECURE_SSL_REDIRECT` | `False` | Force HTTPS and secure cookies. |
-| `SECURE_HSTS_SECONDS` | `3600` | HSTS lifetime when HTTPS is enforced. |
+| `SECURE_HSTS_SECONDS` | `31536000` | HSTS lifetime when HTTPS is enforced. |
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated trusted origins when serving through a proxy. |
+| `TRUST_X_FORWARDED_FOR` | `False` | Trust `X-Forwarded-For` for client IPs and login throttling. Enable only behind a controlled reverse proxy. |
 | `LOG_LEVEL` | `INFO` | Root logger level. |
 
 ### Global switches
@@ -365,8 +367,12 @@ Press `Ctrl+K` or click Search in the sidebar. The palette queries `/projects/se
 
 - All object lookups are filtered by the authenticated owner. Administrative endpoints require `is_superuser`.
 - All state-changing endpoints use POST and Django CSRF protection.
+- Security headers are enabled: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and a same-origin opener policy.
+- `X-Forwarded-For` is ignored unless `TRUST_X_FORWARDED_FOR=True`; enable it only behind a controlled reverse proxy.
+- Imported project links are validated against the HTTP and HTTPS schemes; other schemes are discarded.
 - 2FA secrets and backup codes are stored server-side; backup codes are hashed with the configured password hasher.
-- Login attempts are throttled per IP address and email address using the configured cache backend. The default local-memory cache is per process; set a shared cache backend for multi-process deployments if strict global throttling is required.
+- Login attempts are throttled per email address and IP address, with an additional per-IP ceiling. Two-factor failures are throttled per user and IP across sessions, not only within one session.
+- The default local-memory cache is per process; set a shared cache backend for multi-process deployments if strict global throttling is required.
 - Email verification and two-factor authentication are deployment options, not mandatory defaults.
 - Set `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS` and `SECURE_SSL_REDIRECT=True` before exposing the service publicly.
 - The bundled SQLite configuration is suitable for a single host with moderate concurrency. Use PostgreSQL for multiple workers and larger datasets.
