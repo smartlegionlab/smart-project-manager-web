@@ -146,6 +146,33 @@ Smart Project Manager Web is a multi-user web application for hierarchical proje
 - [x] Roadmap status synchronized with delivered scope.
 - [x] Version 1.0.2 release commit and tag.
 
+### M7 Production Readiness `P0`
+
+- [x] Liveness endpoint without dependencies and readiness endpoint that checks database and cache, returning 503 on failure.
+- [x] Nonce-based Content Security Policy with the Django admin exemption documented.
+- [x] `Permissions-Policy`, request identifier middleware and structured JSON logging option.
+- [x] Production settings validation: reject short `SECRET_KEY` and wildcard `ALLOWED_HOSTS`, force `DEBUG=False`.
+- [x] `CACHE_URL` with locmem, file, Redis and Memcached backends for shared throttling counters.
+- [x] Eliminate N+1 reads through selectors and scalar-subquery statistics.
+- [x] Query budgets enforced by tests that compare one related row with thirty related rows.
+- [x] Indexes for task and subtask completion filters and project update ordering.
+- [x] `manage.py query_report` for query counts and repeated statements.
+- [x] Pagination for the admin user list and authentication log.
+- [x] `manage.py backup` and `manage.py restore` with validation, atomic writes, a pre-restore safety copy and safe media extraction.
+- [x] Non-root container, readiness healthcheck and tunable Gunicorn workers and timeout.
+- [x] Production compose file with PostgreSQL, database readiness and loopback-only publishing.
+- [x] CI matrix for Python 3.11, 3.12 and 3.13, deploy checks and runtime dependency audit.
+- [x] Version 1.1.0 release commit and tag.
+
+### M8 Operator Documentation `P0`
+
+- [x] `docs/DEPLOYMENT.md` with systemd, Nginx, Caddy, Docker, PostgreSQL, cache, upgrade and rollback procedures.
+- [x] `docs/PRODUCTION_CHECKLIST.md` with pre-flight checks, verification steps and operator responsibilities.
+- [x] `docs/OPERATIONS.md` with health checks, logs, backup and restore, secret rotation, failure table and incident response.
+- [x] `docs/ARCHITECTURE.md` with the data model, request flow, query budgets and security model.
+- [x] `SECURITY.md` with supported versions, scope, threat model, residual risks and dependency policy.
+- [x] README reduced to an overview with links to the operator documentation.
+
 ## 5. Acceptance Criteria
 
 ### 5.1 Security switches
@@ -175,3 +202,28 @@ Smart Project Manager Web is a multi-user web application for hierarchical proje
 - All primary pages work without JavaScript; JavaScript only adds palette, confirmations and notifications.
 - Layout is usable from 360 px wide.
 - All user-facing text is English.
+
+### 5.5 Operations
+
+- `/health/` answers without touching the database; `/health/ready/` reports database and cache state and returns 503 when either fails.
+- A production process refuses to start with a short `SECRET_KEY` or wildcard `ALLOWED_HOSTS`.
+- Responses carry a nonce-based Content Security Policy and `Permissions-Policy`; inline scripts use the request nonce.
+- Query counts for the project workspace and task inspector do not grow with the number of tasks or subtasks.
+- `manage.py backup` produces a validated JSON file and `manage.py restore --yes` restores it while keeping a safety copy.
+- The container runs as a non-root user and becomes healthy only when `/health/ready/` succeeds.
+- CI runs tests on Python 3.11, 3.12 and 3.13, production deploy checks and a dependency audit.
+
+## 6. Out of Scope and Operator Responsibility
+
+The product is a self-hosted universal application. The following items are deliberately not implemented and are documented as operator extensions in `docs/PRODUCTION_CHECKLIST.md`.
+
+- Localisation. `USE_I18N=True` is set, but interface strings are not wrapped for translation.
+- Single sign-on through OAuth or SAML.
+- File attachments, comments and notification preferences.
+- Real-time collaboration, websockets and background job processing.
+- WAF, CDN, edge rate limiting and bot protection.
+- TLS issuance, DNS, email deliverability and SMTP provider selection.
+- Off-host backup storage, retention policy and restore drills.
+- Monitoring, tracing and alert routing.
+- Legal texts, privacy policy, data retention and data subject request procedures.
+- Horizontal scaling across hosts. Sessions use the database, but shared cache and media storage must be provided by the operator.

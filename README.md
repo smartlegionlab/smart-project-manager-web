@@ -19,6 +19,16 @@ Web application for hierarchical project and task management. It is the server-r
 
 The interface is fully in English and uses a dark UIkit 3 theme. The backend is Django 5.2 with a server-rendered architecture and progressive JavaScript enhancement.
 
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | systemd, Nginx, Caddy, Docker, PostgreSQL, cache, upgrades and rollback |
+| [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) | pre-flight checklist, verification steps and operator responsibilities |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | health checks, logs, backup and restore, secret rotation, incident response |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | data model, request flow, query budgets and security model |
+| [SECURITY.md](SECURITY.md) | vulnerability reporting and deployment hardening |
+
 ### Related projects
 
 | Project | Description |
@@ -200,7 +210,9 @@ The container:
 3. Creates the first superuser when `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` are set and the account does not exist.
 4. Starts Gunicorn on port 8000.
 
-Persistent data is stored in the named volumes `spm_data` and `spm_media`. The SQLite database lives at `/app/data/db.sqlite3`. The compose file sets `ALLOWED_HOSTS=*` and disables HTTPS redirect for local networks; change both for a public deployment.
+Persistent data is stored in the named volumes `spm_data` and `spm_media`. The SQLite database lives at `/app/data/db.sqlite3`, and the shared cache at `/app/data/cache`. The compose file requires `SECRET_KEY`, defaults `ALLOWED_HOSTS` to `localhost,127.0.0.1` and disables HTTPS redirect for local networks.
+
+For a public host use `docs/DEPLOYMENT.md` and `docker-compose.prod.yml`, which adds PostgreSQL, a database readiness check, HTTPS redirection and loopback-only port publishing.
 
 Back up the database before upgrades:
 
@@ -230,6 +242,10 @@ Restore with `python manage.py loaddata backup.json`.
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL` | see settings | SMTP endpoint. |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | empty | SMTP credentials. |
 | `DEFAULT_FROM_EMAIL` | `noreply@localhost` | Sender address. |
+| `CACHE_URL` | empty | Empty or `locmem://` for per-process memory, `file:///abs/path` for shared limits on one host, `redis://` or `memcached://` for multiple hosts. |
+| `LOG_FORMAT` | `text` | `text` or `json` structured log records with a request identifier. |
+| `GUNICORN_WORKERS` | `3` | Worker count used by the container command. |
+| `GUNICORN_TIMEOUT` | `60` | Gunicorn worker timeout in seconds. |
 | `SECURE_SSL_REDIRECT` | `False` | Force HTTPS and secure cookies. |
 | `SECURE_HSTS_SECONDS` | `31536000` | HSTS lifetime when HTTPS is enforced. |
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated trusted origins when serving through a proxy. |
@@ -367,12 +383,15 @@ Press `Ctrl+K` or click Search in the sidebar. The palette queries `/projects/se
 
 - All object lookups are filtered by the authenticated owner. Administrative endpoints require `is_superuser`.
 - All state-changing endpoints use POST and Django CSRF protection.
-- Security headers are enabled: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and a same-origin opener policy.
+- Security headers are enabled: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, a same-origin opener policy, `Permissions-Policy` and a nonce-based Content Security Policy. The Django admin is excluded from the policy because its templates rely on inline scripts.
 - `X-Forwarded-For` is ignored unless `TRUST_X_FORWARDED_FOR=True`; enable it only behind a controlled reverse proxy.
 - Imported project links are validated against the HTTP and HTTPS schemes; other schemes are discarded.
 - 2FA secrets and backup codes are stored server-side; backup codes are hashed with the configured password hasher.
 - Login attempts are throttled per email address and IP address, with an additional per-IP ceiling. Two-factor failures are throttled per user and IP across sessions, not only within one session.
-- The default local-memory cache is per process; set a shared cache backend for multi-process deployments if strict global throttling is required.
+- The default local-memory cache is per process. Set `CACHE_URL` to a file path, Redis or Memcached when several workers or hosts must share throttling counters.
+- With `DJANGO_ENV=production`, startup fails when `SECRET_KEY` is shorter than 50 characters or `ALLOWED_HOSTS` contains `*`; `DEBUG=True` is forced to `False`.
+- `/health/` is a dependency-free liveness probe. `/health/ready/` verifies the database and cache and returns 503 on failure.
+- `manage.py backup` writes a validated JSON fixture with an optional media archive; `manage.py restore --yes` keeps a safety copy before replacing data.
 - Email verification and two-factor authentication are deployment options, not mandatory defaults.
 - Set `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS` and `SECURE_SSL_REDIRECT=True` before exposing the service publicly.
 - The bundled SQLite configuration is suitable for a single host with moderate concurrency. Use PostgreSQL for multiple workers and larger datasets.
@@ -386,7 +405,14 @@ source .venv/bin/activate
 python manage.py test
 ```
 
-The suite covers registration and verification switches, login throttling, TOTP setup and challenge, backup codes, password reset, profile changes, ownership isolation, CRUD flows, progress derivation, filters, search, import and export, Markdown output and admin protection.
+The suite covers registration and verification switches, login throttling, TOTP setup and challenge, backup codes, password reset, profile changes, ownership isolation, CRUD flows, progress derivation, filters, search, import and export, Markdown output and admin protection. It also asserts security headers, readiness probes, backup and restore round trips, path traversal rejection during media restore, and query budgets that must not grow with the number of tasks or subtasks.
+
+Runtime dependencies can be audited with:
+
+```bash
+pip install -r requirements-dev.txt
+pip-audit -r requirements.txt
+```
 
 Run Django checks:
 
@@ -395,7 +421,7 @@ python manage.py check
 python manage.py check --deploy
 ```
 
-`check --deploy` reports expected warnings for local HTTP deployments such as disabled HSTS and secure cookies. Resolve them with the environment variables for public installations.
+`check --deploy` passes without warnings when production variables are set, as the CI deploy-check job does. Local HTTP deployments intentionally leave HSTS and secure cookies disabled.
 
 ---
 

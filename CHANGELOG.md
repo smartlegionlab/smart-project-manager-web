@@ -4,6 +4,49 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and Semantic Versioning.
 
+## [1.1.0] - 2026-12-26
+
+### Added
+
+- Readiness endpoint `/health/ready/` that checks the database and the cache and returns 503 when either is unavailable. `/health/` remains a dependency-free liveness probe.
+- `CACHE_URL` with locmem, file, Redis and Memcached backends. The container and production compose files use a file cache so throttling counters are shared by all Gunicorn workers on the host.
+- Request identifier middleware with the `X-Request-ID` response header and log correlation.
+- Structured JSON logging with `LOG_FORMAT=json`.
+- `Permissions-Policy` and a nonce-based Content Security Policy for application pages.
+- Production settings validation: `DJANGO_ENV=production` rejects a `SECRET_KEY` shorter than 50 characters and a wildcard `ALLOWED_HOSTS`, and forces `DEBUG=False`.
+- `manage.py backup` and `manage.py restore` with JSON validation, atomic writes, a pre-restore safety copy and path traversal protection for media archives.
+- `manage.py query_report` for query counts and repeated statements on the main pages.
+- Pagination for the admin user list and authentication log.
+- `docker-compose.prod.yml` with PostgreSQL 16, database readiness, loopback-only port publishing and HTTPS redirection.
+- Operator documentation: `docs/DEPLOYMENT.md`, `docs/PRODUCTION_CHECKLIST.md`, `docs/OPERATIONS.md` and `docs/ARCHITECTURE.md`.
+- Threat model, scope and dependency policy in `SECURITY.md`.
+- CI matrix for Python 3.11, 3.12 and 3.13, a production deploy-check job and a `pip-audit` job backed by `requirements-dev.txt`.
+
+### Changed
+
+- Database reads go through `projects/selectors.py` and scalar-subquery statistics instead of per-object properties.
+- Container command honours `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT` and `PORT`, serves a readiness healthcheck and keeps running as the non-root `app` user.
+- The local compose file now requires `SECRET_KEY` and defaults `ALLOWED_HOSTS` to `localhost,127.0.0.1` instead of `*`.
+- README points to the operator documentation and documents the new environment variables.
+
+### Fixed
+
+- Removed N+1 queries. The project workspace dropped from 28 to 6 queries with two tasks, the task inspector from 8 to 5, the overview from 12 to 9 and the admin dashboard from 14 to 8.
+- Query counts for the project workspace, task inspector and Markdown export no longer grow with the number of tasks or subtasks.
+- Added indexes for task and subtask completion filters and for project update ordering.
+- Markdown export no longer issues a query per task.
+
+### Security
+
+- Content Security Policy with per-request nonces. The Django admin is exempt because its own templates use inline scripts.
+- Structured production validation prevents accidental public deployments with development secrets or wildcard hosts.
+- Media restore validates archive members before extraction.
+- Dependency audit runs in CI.
+
+### Tests
+
+- Security header, readiness probe, backup and restore round trip, restore confirmation, path traversal rejection and query budget tests added. The suite enforces constant query counts with one and with thirty related rows.
+
 ## [1.0.2] - 2026-12-26
 
 ### Fixed
