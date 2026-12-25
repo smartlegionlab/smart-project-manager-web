@@ -10,17 +10,17 @@
                     <div>
                         <h1 class="uk-h2 uk-margin-remove">{{ request.user.full_name|default:request.user.email }}</h1>
                         <div class="uk-text-muted">{{ request.user.email }}</div>
-                        <div class="uk-margin-small-top">
+                        <div class="app-label-row uk-margin-small-top">
                             <span class="uk-label {% if request.user.is_superuser %}uk-label-danger{% else %}uk-label-success{% endif %}">
                                 {% if request.user.is_superuser %}Administrator{% else %}Member{% endif %}
                             </span>
                             {% if request.user.is_email_verified %}
-                                <span class="uk-label uk-label-success uk-margin-small-left">Email verified</span>
+                                <span class="uk-label uk-label-success">Email verified</span>
                             {% else %}
-                                <span class="uk-label uk-label-warning uk-margin-small-left">Email not verified</span>
+                                <span class="uk-label uk-label-warning">Email not verified</span>
                             {% endif %}
                             {% if request.user.is_2fa_enabled %}
-                                <span class="uk-label uk-label-success uk-margin-small-left">2FA enabled</span>
+                                <span class="uk-label uk-label-success">2FA enabled</span>
                             {% endif %}
                         </div>
                     </div>

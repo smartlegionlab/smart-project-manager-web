@@ -38,8 +38,10 @@
                                 <td><a href="{% url 'admin_panel:user_detail' user.pk %}">{{ user.full_name|default:user.email }}</a><div class="uk-text-muted uk-text-small">{{ user.email }}</div></td>
                                 <td>{{ user.created_at|date:"d M Y" }}</td>
                                 <td>
-                                    {% if user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
-                                    {% if user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% endif %}
+                                    <div class="app-label-row">
+                                        {% if user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
+                                        {% if user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% endif %}
+                                    </div>
                                 </td>
                             </tr>
                         {% empty %}

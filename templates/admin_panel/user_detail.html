@@ -16,7 +16,7 @@
             <div>
                 <h1 class="uk-h3 uk-margin-remove-bottom">{{ target_user.full_name|default:target_user.email }}</h1>
                 <div class="uk-text-muted">{{ target_user.email }}</div>
-                <div class="uk-margin-small-top">
+                <div class="app-label-row uk-margin-small-top">
                     {% if target_user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
                     {% if target_user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% else %}<span class="uk-label uk-label-warning">Unverified</span>{% endif %}
                     {% if target_user.is_2fa_enabled %}<span class="uk-label uk-label-warning">2FA enabled</span>{% endif %}

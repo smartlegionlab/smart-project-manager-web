@@ -232,6 +232,8 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 
 .app-list-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .app-list-head-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.app-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.app-label-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .app-stat-icon, .app-feature-icon, .app-tile-icon {
     display: inline-flex;
     align-items: center;
@@ -363,6 +365,31 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 .app-row-menu-list .is-danger { color: var(--danger); }
 .app-row-menu-form { margin: 0; }
 .app-row-menu select { width: 100%; margin-top: 4px; }
+.app-dropdown { position: relative; }
+.app-dropdown > summary { list-style: none; cursor: pointer; }
+.app-dropdown > summary::-webkit-details-marker { display: none; }
+.app-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    user-select: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.app-dropdown-toggle:hover,
+.app-dropdown[open] .app-dropdown-toggle { border-color: var(--primary); color: var(--primary); }
+.app-dropdown .app-row-menu-list { top: 46px; }
+.app-side-foot .uk-button { height: 40px; }
 
 .app-quick-add { display: flex; gap: 10px; margin-top: 14px; }
 .app-quick-add .uk-input { flex: 1; }

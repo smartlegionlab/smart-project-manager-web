@@ -42,10 +42,12 @@
                             <td>{{ user.created_at|date:"d M Y" }}</td>
                             <td>{{ user.last_activity|date:"d M Y, H:i" }}</td>
                             <td>
-                                {% if user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
-                                {% if user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% endif %}
-                                {% if user.is_2fa_enabled %}<span class="uk-label uk-label-warning">2FA</span>{% endif %}
-                                {% if user.is_superuser %}<span class="uk-label uk-label-danger">Admin</span>{% endif %}
+                                <div class="app-label-row">
+                                    {% if user.is_active %}<span class="uk-label uk-label-success">Active</span>{% else %}<span class="uk-label uk-label-danger">Disabled</span>{% endif %}
+                                    {% if user.is_email_verified %}<span class="uk-label uk-label-success">Verified</span>{% endif %}
+                                    {% if user.is_2fa_enabled %}<span class="uk-label uk-label-warning">2FA</span>{% endif %}
+                                    {% if user.is_superuser %}<span class="uk-label uk-label-danger">Admin</span>{% endif %}
+                                </div>
                             </td>
                             <td class="uk-text-right">
                                 <a class="uk-button uk-button-small uk-button-default" href="{% url 'admin_panel:user_detail' user.pk %}">Open</a>
