@@ -1,8 +1,36 @@
 # Smart Project Manager Web
 
+[![GitHub top language](https://img.shields.io/github/languages/top/smartlegionlab/smart-project-manager-web)](https://github.com/smartlegionlab/smart-project-manager-web)
+[![GitHub license](https://img.shields.io/github/license/smartlegionlab/smart-project-manager-web)](https://github.com/smartlegionlab/smart-project-manager-web/blob/master/LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/smartlegionlab/smart-project-manager-web)](https://github.com/smartlegionlab/smart-project-manager-web/releases)
+[![Tests](https://github.com/smartlegionlab/smart-project-manager-web/actions/workflows/tests.yml/badge.svg)](https://github.com/smartlegionlab/smart-project-manager-web/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/django-5.2-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![GitHub stars](https://img.shields.io/github/stars/smartlegionlab/smart-project-manager-web?style=social)](https://github.com/smartlegionlab/smart-project-manager-web/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/smartlegionlab/smart-project-manager-web?style=social)](https://github.com/smartlegionlab/smart-project-manager-web/network/members)
+
+**Repository:** [github.com/smartlegionlab/smart-project-manager-web](https://github.com/smartlegionlab/smart-project-manager-web)
+
+**Issues:** [github.com/smartlegionlab/smart-project-manager-web/issues](https://github.com/smartlegionlab/smart-project-manager-web/issues)
+
+**Releases:** [github.com/smartlegionlab/smart-project-manager-web/releases](https://github.com/smartlegionlab/smart-project-manager-web/releases)
+
 Web application for hierarchical project and task management. It is the server-rendered counterpart of the Smart Project Manager desktop application and adds multi-user accounts, administrative controls and optional security features.
 
 The interface is fully in English and uses a dark UIkit 3 theme. The backend is Django 5.2 with a server-rendered architecture and progressive JavaScript enhancement.
+
+### Related projects
+
+| Project | Description |
+|---------|-------------|
+| [Smart Project Manager](https://github.com/smartlegionlab/smart-project-manager) | Desktop application built with Python and PyQt5. |
+| [Smart Password Manager Web](https://github.com/smartlegionlab/smart-password-manager-web) | Companion Django application with the same visual language. |
+| [Smart Legion Lab](https://smartlegionlab.github.io/) | Author website and project index. |
+
+## Interface preview
+
+![Smart Project Manager Web](data/images/smart-project-manager-web.png)
+
 
 ---
 
@@ -15,6 +43,7 @@ The interface is fully in English and uses a dark UIkit 3 theme. The backend is 
 - Task page with description, priority, due date, completion state and a subtask list with search and filter chips.
 - Ideas workspace with quick capture, search and conversion of an idea into a project or a task.
 - Sidebar with the project list, responsive off-canvas navigation on narrow screens.
+- Creation dialogs for projects, tasks, subtasks and ideas open in place without leaving the current workspace.
 - Command palette and global search over projects, tasks, subtasks and ideas, opened with `Ctrl+K`.
 - Confirmation dialogs for destructive actions and toast notifications for mutations.
 
@@ -109,6 +138,9 @@ smart-project-manager-web/
 ## Local installation with SQLite
 
 ```bash
+git clone https://github.com/smartlegionlab/smart-project-manager-web.git
+cd smart-project-manager-web
+
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
@@ -251,16 +283,16 @@ Backup codes are single use. Regenerating them invalidates all previous codes. D
 ### Projects and tasks
 
 1. Sign in and open Overview.
-2. Create a project with name, optional description, author and link.
-3. Open the project and add tasks with the quick-add field at the bottom, or use New task for description, priority and due date.
-4. Open a task to add subtasks, change priority, set a due date or mark it complete.
+2. Choose New project, fill the modal form and submit without leaving Overview.
+3. Open the project and add tasks with the quick-add field at the bottom, or choose New task for description, priority and due date in a modal.
+4. Open a task to add subtasks with New subtask, change priority, set a due date or mark it complete.
 5. Use the filter chips and search field to narrow the list.
 6. Project progress is the ratio of completed tasks. Task progress is the ratio of completed subtasks, or 100 percent for a completed task without subtasks.
 
 ### Ideas
 
 1. Open Ideas from the sidebar.
-2. Type a note in the quick-add field and press Enter.
+2. Choose New idea or type a note in the quick-add field and press Enter.
 3. Use the row menu to edit, delete, convert to a project or convert to a task in a selected project.
 4. Conversion removes the idea after the target object is created.
 
@@ -364,6 +396,16 @@ python manage.py check --deploy
 ## Roadmap
 
 Delivery status and acceptance criteria are tracked in [ROADMAP.md](ROADMAP.md).
+
+---
+
+## Support
+
+- **Issues:** [GitHub Issues](https://github.com/smartlegionlab/smart-project-manager-web/issues)
+- **Security reports:** [SECURITY.md](SECURITY.md) and [GitHub Security Advisories](https://github.com/smartlegionlab/smart-project-manager-web/security/advisories/new)
+- **Source code:** [GitHub Repository](https://github.com/smartlegionlab/smart-project-manager-web)
+- **Author:** [Alexander Suvorov](https://github.com/smartlegionlab)
+- **Website:** [smartlegionlab.github.io](https://smartlegionlab.github.io/)
 
 ---
 
