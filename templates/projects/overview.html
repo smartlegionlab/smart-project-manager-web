@@ -12,7 +12,7 @@
             </div>
         </div>
         <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div><a class="uk-button uk-button-primary" href="{% url 'projects:create' %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a></div>
+            <div><a class="uk-button uk-button-primary" href="#projectCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a></div>
             <div><a class="uk-button uk-button-default" href="{% url 'projects:export' %}"><span class="uk-margin-small-right" uk-icon="icon: download"></span>Export</a></div>
             <div><button class="uk-button uk-button-default" type="button" id="importBtn"><span class="uk-margin-small-right" uk-icon="icon: upload"></span>Import</button></div>
             <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -73,14 +73,32 @@
                 <span class="app-empty-icon" uk-icon="icon: folder; ratio: 2"></span>
                 <h3>{% if query %}No projects match the search{% else %}No projects yet{% endif %}</h3>
                 <p>{% if query %}Try a different search term or clear the filter.{% else %}Create the first project to start tracking tasks and subtasks.{% endif %}</p>
-                {% if not query %}<a class="uk-button uk-button-primary uk-margin-top" href="{% url 'projects:create' %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a>{% endif %}
+                {% if not query %}<a class="uk-button uk-button-primary uk-margin-top" href="#projectCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a>{% endif %}
             </div>
         </div>
     {% endif %}
 </div>
+
+<div id="projectCreateModal" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body app-modal">
+        <button class="uk-modal-close-default" type="button" uk-close aria-label="Close"></button>
+        <h2 class="uk-modal-title">New project</h2>
+        <p class="uk-text-muted uk-margin-small-top">Create a workspace for a project and start adding tasks.</p>
+        <form method="post" action="{% url 'projects:overview' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_project">
+            {% include 'partials/form.html' with form=project_form %}
+            <div class="app-form-actions">
+                <button class="uk-button uk-button-primary" type="submit"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>Create project</button>
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
 {% block js %}
 <script>
+    {% if open_project_modal %}UIkit.modal(document.getElementById('projectCreateModal')).show();{% endif %}
     (function () {
         var importBtn = document.getElementById('importBtn');
         var importFile = document.getElementById('importFile');

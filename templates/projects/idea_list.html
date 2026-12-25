@@ -10,7 +10,7 @@
                 <div class="uk-text-muted">Capture notes now, turn them into work later</div>
             </div>
         </div>
-        <a class="uk-button uk-button-primary" href="{% url 'projects:idea_create' %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New idea</a>
+        <a class="uk-button uk-button-primary" href="#ideaCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New idea</a>
     </div>
 
     <div class="app-toolbar uk-margin-bottom">
@@ -72,4 +72,26 @@
         </div>
     </div>
 </div>
+
+<div id="ideaCreateModal" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body app-modal">
+        <button class="uk-modal-close-default" type="button" uk-close aria-label="Close"></button>
+        <h2 class="uk-modal-title">New idea</h2>
+        <p class="uk-text-muted uk-margin-small-top">Capture a note now and turn it into work later.</p>
+        <form method="post" action="{% url 'projects:ideas' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_idea">
+            {% include 'partials/form.html' with form=idea_form %}
+            <div class="app-form-actions">
+                <button class="uk-button uk-button-primary" type="submit"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>Capture idea</button>
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+    {% if open_idea_modal %}UIkit.modal(document.getElementById('ideaCreateModal')).show();{% endif %}
+</script>
 {% endblock %}

@@ -86,6 +86,20 @@ def _filter_subtasks(subtasks, mode):
 
 @login_required
 def overview_view(request):
+    project_form = ProjectForm()
+    open_project_modal = request.GET.get('new') == 'project'
+
+    if request.method == 'POST' and request.POST.get('action') == 'create_project':
+        project_form = ProjectForm(request.POST)
+        if project_form.is_valid():
+            project = project_form.save(commit=False)
+            project.owner = request.user
+            project.save()
+            messages.success(request, f'Project "{project.name}" created.')
+            return redirect('projects:detail', pk=project.pk)
+        open_project_modal = True
+        messages.error(request, 'Please correct the errors below.')
+
     query = (request.GET.get('q') or '').strip()
     projects = _user_projects(request.user).prefetch_related('tasks__subtasks')
     if query:
@@ -99,13 +113,33 @@ def overview_view(request):
     return render(
         request,
         'projects/overview.html',
-        {'projects': projects, 'stats': stats, 'query': query},
+        {
+            'projects': projects,
+            'stats': stats,
+            'query': query,
+            'project_form': project_form,
+            'open_project_modal': open_project_modal,
+        },
     )
 
 
 @login_required
 def project_detail_view(request, pk):
     project = _get_project(request, pk)
+    task_form = TaskForm()
+    open_task_modal = request.GET.get('new') == 'task'
+
+    if request.method == 'POST' and request.POST.get('action') == 'create_task':
+        task_form = TaskForm(request.POST)
+        if task_form.is_valid():
+            task = task_form.save(commit=False)
+            task.project = project
+            task.save()
+            messages.success(request, 'Task created.')
+            return redirect('projects:task_detail', pk=task.pk)
+        open_task_modal = True
+        messages.error(request, 'Please correct the errors below.')
+
     all_tasks = list(
         project.tasks.prefetch_related('subtasks').order_by('created_at')
     )
@@ -140,23 +174,10 @@ def project_detail_view(request, pk):
             'mode': mode,
             'query': query,
             'quick_add_form': QuickAddForm(),
+            'task_form': task_form,
+            'open_task_modal': open_task_modal,
         },
     )
-
-
-@login_required
-def project_create_view(request):
-    if request.method == 'POST':
-        form = ProjectForm(request.POST)
-        if form.is_valid():
-            project = form.save(commit=False)
-            project.owner = request.user
-            project.save()
-            messages.success(request, f'Project "{project.name}" created.')
-            return redirect('projects:detail', pk=project.pk)
-    else:
-        form = ProjectForm()
-    return render(request, 'projects/project_form.html', {'form': form, 'mode': 'create'})
 
 
 @login_required
@@ -187,22 +208,6 @@ def project_delete_view(request, pk):
 
 
 @login_required
-def task_create_view(request, pk):
-    project = _get_project(request, pk)
-    if request.method == 'POST':
-        form = TaskForm(request.POST)
-        if form.is_valid():
-            task = form.save(commit=False)
-            task.project = project
-            task.save()
-            messages.success(request, 'Task created.')
-            return redirect('projects:task_detail', pk=task.pk)
-    else:
-        form = TaskForm()
-    return render(request, 'projects/task_form.html', {'form': form, 'project': project, 'mode': 'create'})
-
-
-@login_required
 @require_POST
 def quick_task_view(request, pk):
     project = _get_project(request, pk)
@@ -222,6 +227,20 @@ def quick_task_view(request, pk):
 @login_required
 def task_detail_view(request, pk):
     task = _get_task(request, pk)
+    subtask_form = SubtaskForm()
+    open_subtask_modal = request.GET.get('new') == 'subtask'
+
+    if request.method == 'POST' and request.POST.get('action') == 'create_subtask':
+        subtask_form = SubtaskForm(request.POST)
+        if subtask_form.is_valid():
+            subtask = subtask_form.save(commit=False)
+            subtask.task = task
+            subtask.save()
+            messages.success(request, 'Subtask created.')
+            return redirect('projects:task_detail', pk=task.pk)
+        open_subtask_modal = True
+        messages.error(request, 'Please correct the errors below.')
+
     all_subtasks = list(task.subtasks.order_by('created_at'))
     query = (request.GET.get('q') or '').strip()
     mode = request.GET.get('filter', 'all')
@@ -249,6 +268,8 @@ def task_detail_view(request, pk):
             'mode': mode,
             'query': query,
             'quick_add_form': QuickAddForm(),
+            'subtask_form': subtask_form,
+            'open_subtask_modal': open_subtask_modal,
         },
     )
 
@@ -287,26 +308,6 @@ def task_toggle_view(request, pk):
     task = _get_task(request, pk)
     task.toggle_complete()
     return _redirect_back(request, reverse('projects:task_detail', kwargs={'pk': task.pk}))
-
-
-@login_required
-def subtask_create_view(request, pk):
-    task = _get_task(request, pk)
-    if request.method == 'POST':
-        form = SubtaskForm(request.POST)
-        if form.is_valid():
-            subtask = form.save(commit=False)
-            subtask.task = task
-            subtask.save()
-            messages.success(request, 'Subtask created.')
-            return redirect('projects:task_detail', pk=task.pk)
-    else:
-        form = SubtaskForm()
-    return render(
-        request,
-        'projects/subtask_form.html',
-        {'form': form, 'task': task, 'project': task.project, 'mode': 'create'},
-    )
 
 
 @login_required
@@ -370,6 +371,20 @@ def subtask_toggle_view(request, pk):
 
 @login_required
 def idea_list_view(request):
+    idea_form = IdeaForm()
+    open_idea_modal = request.GET.get('new') == 'idea'
+
+    if request.method == 'POST' and request.POST.get('action') == 'create_idea':
+        idea_form = IdeaForm(request.POST)
+        if idea_form.is_valid():
+            idea = idea_form.save(commit=False)
+            idea.owner = request.user
+            idea.save()
+            messages.success(request, 'Idea captured.')
+            return redirect('projects:ideas')
+        open_idea_modal = True
+        messages.error(request, 'Please correct the errors below.')
+
     query = (request.GET.get('q') or '').strip()
     ideas = Idea.objects.filter(owner=request.user)
     if query:
@@ -378,23 +393,15 @@ def idea_list_view(request):
     return render(
         request,
         'projects/idea_list.html',
-        {'ideas': list(ideas), 'query': query, 'projects': projects, 'quick_add_form': QuickIdeaForm()},
+        {
+            'ideas': list(ideas),
+            'query': query,
+            'projects': projects,
+            'quick_add_form': QuickIdeaForm(),
+            'idea_form': idea_form,
+            'open_idea_modal': open_idea_modal,
+        },
     )
-
-
-@login_required
-def idea_create_view(request):
-    if request.method == 'POST':
-        form = IdeaForm(request.POST)
-        if form.is_valid():
-            idea = form.save(commit=False)
-            idea.owner = request.user
-            idea.save()
-            messages.success(request, 'Idea captured.')
-            return redirect('projects:ideas')
-    else:
-        form = IdeaForm()
-    return render(request, 'projects/idea_form.html', {'form': form, 'mode': 'create'})
 
 
 @login_required

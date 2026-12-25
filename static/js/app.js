@@ -77,7 +77,7 @@
             if (event.altKey && (event.ctrlKey || event.metaKey)) {
                 var target = null;
                 if (event.key.toLowerCase() === 'n') {
-                    target = '/projects/new/';
+                    target = '/projects/?new=project';
                 } else if (event.key.toLowerCase() === 'i') {
                     target = '/projects/ideas/';
                 } else if (event.key.toLowerCase() === 'h') {

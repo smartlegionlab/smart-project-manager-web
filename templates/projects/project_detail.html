@@ -20,7 +20,7 @@
             </div>
         </div>
         <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div><a class="uk-button uk-button-primary" href="{% url 'projects:task_create' project.pk %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New task</a></div>
+            <div><a class="uk-button uk-button-primary" href="#taskCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New task</a></div>
             <div><a class="uk-button uk-button-default" href="{% url 'projects:update' project.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a></div>
             <div>
                 <details class="app-row-menu">
@@ -140,6 +140,23 @@
     </div>
 </div>
 
+<div id="taskCreateModal" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body app-modal">
+        <button class="uk-modal-close-default" type="button" uk-close aria-label="Close"></button>
+        <h2 class="uk-modal-title">New task</h2>
+        <p class="uk-text-muted uk-margin-small-top">Add a task to {{ project.name }}.</p>
+        <form method="post" action="{% url 'projects:detail' project.pk %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_task">
+            {% include 'partials/form.html' with form=task_form %}
+            <div class="app-form-actions">
+                <button class="uk-button uk-button-primary" type="submit"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>Create task</button>
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div id="deleteProject" uk-modal>
     <div class="uk-modal-dialog uk-modal-body">
         <h2 class="uk-modal-title">Delete project</h2>
@@ -157,4 +174,9 @@
         </form>
     </div>
 </div>
+{% endblock %}
+{% block js %}
+<script>
+    {% if open_task_modal %}UIkit.modal(document.getElementById('taskCreateModal')).show();{% endif %}
+</script>
 {% endblock %}

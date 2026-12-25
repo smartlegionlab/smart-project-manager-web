@@ -33,12 +33,13 @@
                     </button>
                 </form>
             </div>
+            <div><a class="uk-button uk-button-default" href="#subtaskCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New subtask</a></div>
             <div><a class="uk-button uk-button-default" href="{% url 'projects:task_update' task.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a></div>
             <div>
                 <details class="app-row-menu">
                     <summary class="uk-button uk-button-default" role="button">More</summary>
                     <div class="app-row-menu-list">
-                        <a href="{% url 'projects:subtask_create' task.pk %}"><span uk-icon="icon: plus"></span>New subtask</a>
+                        <a href="#subtaskCreateModal" uk-toggle><span uk-icon="icon: plus"></span>New subtask</a>
                         <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:task_delete' task.pk %}" data-message="Delete this task and all its subtasks?">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{% url 'projects:detail' project.pk %}">
@@ -149,4 +150,26 @@
         </div>
     </div>
 </div>
+
+<div id="subtaskCreateModal" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body app-modal">
+        <button class="uk-modal-close-default" type="button" uk-close aria-label="Close"></button>
+        <h2 class="uk-modal-title">New subtask</h2>
+        <p class="uk-text-muted uk-margin-small-top">Break {{ task.title }} into a smaller step.</p>
+        <form method="post" action="{% url 'projects:task_detail' task.pk %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_subtask">
+            {% include 'partials/form.html' with form=subtask_form %}
+            <div class="app-form-actions">
+                <button class="uk-button uk-button-primary" type="submit"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>Create subtask</button>
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+    {% if open_subtask_modal %}UIkit.modal(document.getElementById('subtaskCreateModal')).show();{% endif %}
+</script>
 {% endblock %}
