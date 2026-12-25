@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from core.views import health, landing
+from core.views import health, health_ready, landing
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -12,6 +12,7 @@ urlpatterns = [
     path('projects/', include('projects.urls')),
     path('admin-panel/', include('admin_panel.urls')),
     path('health/', health, name='health'),
+    path('health/ready/', health_ready, name='health_ready'),
 ]
 
 if settings.DEBUG:

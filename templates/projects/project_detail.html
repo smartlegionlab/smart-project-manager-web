@@ -174,7 +174,7 @@
 </div>
 {% endblock %}
 {% block js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
     {% if open_task_modal %}UIkit.modal(document.getElementById('taskCreateModal')).show();{% endif %}
 </script>
 {% endblock %}

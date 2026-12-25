@@ -2,23 +2,39 @@ import os
 import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-if os.getenv('DJANGO_ENV') != 'production':
+DJANGO_ENV = os.getenv('DJANGO_ENV', 'development')
+PRODUCTION = DJANGO_ENV == 'production'
+
+if not PRODUCTION:
     load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-smart-project-manager-development-key')
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
-DJANGO_ENV = os.getenv('DJANGO_ENV', 'development')
 TESTING = 'test' in sys.argv
+
+if PRODUCTION and DEBUG and not TESTING:
+    DEBUG = False
 
 ALLOWED_HOSTS = ['*'] if DEBUG else [
     host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host.strip()
 ]
 if not DEBUG and not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+if PRODUCTION and not TESTING:
+    if SECRET_KEY == 'django-insecure-smart-project-manager-development-key' or len(SECRET_KEY) < 50:
+        raise ImproperlyConfigured(
+            'DJANGO_ENV=production requires SECRET_KEY with at least 50 characters.'
+        )
+    if '*' in ALLOWED_HOSTS:
+        raise ImproperlyConfigured(
+            'DJANGO_ENV=production requires explicit ALLOWED_HOSTS without wildcards.'
+        )
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -39,6 +55,8 @@ if DEBUG and not TESTING and os.getenv('DEBUG_TOOLBAR_ENABLED', 'False') == 'Tru
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'core.middleware.RequestIdMiddleware',
+    'core.middleware.ContentSecurityPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -123,12 +141,52 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'smart-project-manager',
-    }
-}
+def _build_cache_config():
+    raw = os.getenv('CACHE_URL', '').strip()
+    if not raw:
+        return {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'smart-project-manager',
+        }
+    scheme = raw.split('://', 1)[0].lower()
+    if scheme in {'locmem', 'locmemcache'}:
+        return {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'smart-project-manager',
+        }
+    if scheme == 'file':
+        location = raw.split('://', 1)[1] if '://' in raw else raw
+        return {
+            'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+            'LOCATION': location,
+            'TIMEOUT': 900,
+        }
+    if scheme in {'redis', 'rediss'}:
+        try:
+            import redis  # noqa: F401
+        except ImportError as exc:
+            raise ImproperlyConfigured(
+                'CACHE_URL with the redis scheme requires the "redis" package: pip install redis'
+            ) from exc
+        return {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': raw,
+        }
+    if scheme in {'memcached'}:
+        try:
+            import pymemcache  # noqa: F401
+        except ImportError as exc:
+            raise ImproperlyConfigured(
+                'CACHE_URL with the memcached scheme requires the "pymemcache" package.'
+            ) from exc
+        return {
+            'BACKEND': 'django.core.cache.backends.memcached.PyMemcacheCache',
+            'LOCATION': raw.split('://', 1)[1],
+        }
+    raise ImproperlyConfigured(f'Unsupported CACHE_URL scheme: {scheme}')
+
+
+CACHES = {'default': _build_cache_config()}
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 SESSION_COOKIE_AGE = 1209600
@@ -180,23 +238,62 @@ else:
 
 INTERNAL_IPS = ['127.0.0.1', 'localhost']
 
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO').upper()
+LOG_FORMAT = os.getenv('LOG_FORMAT', 'text').strip().lower()
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'filters': {
+        'request_id': {
+            '()': 'core.logging.RequestIdFilter',
+        },
+    },
     'formatters': {
-        'simple': {
-            'format': '{levelname} {asctime} {name} {message}',
+        'text': {
+            'format': '{levelname} {asctime} {request_id} {name} {message}',
             'style': '{',
+        },
+        'json': {
+            '()': 'core.logging.JsonFormatter',
         },
     },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
-            'formatter': 'simple',
+            'formatter': 'json' if LOG_FORMAT == 'json' else 'text',
+            'filters': ['request_id'],
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.security': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'accounts': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'projects': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'core': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
         },
     },
     'root': {
         'handlers': ['console'],
-        'level': os.getenv('LOG_LEVEL', 'INFO'),
+        'level': LOG_LEVEL,
     },
 }

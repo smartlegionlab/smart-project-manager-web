@@ -24,7 +24,7 @@
 </div>
 {% endblock %}
 {% block js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
     document.getElementById('printCodes').addEventListener('click', function () { window.print(); });
 </script>
 {% endblock %}

@@ -97,7 +97,7 @@
 </div>
 {% endblock %}
 {% block js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
     {% if open_project_modal %}UIkit.modal(document.getElementById('projectCreateModal')).show();{% endif %}
     (function () {
         var importBtn = document.getElementById('importBtn');

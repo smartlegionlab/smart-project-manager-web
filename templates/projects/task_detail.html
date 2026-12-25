@@ -165,7 +165,7 @@
 </div>
 {% endblock %}
 {% block js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
     {% if open_subtask_modal %}UIkit.modal(document.getElementById('subtaskCreateModal')).show();{% endif %}
 </script>
 {% endblock %}

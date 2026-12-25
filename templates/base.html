@@ -87,7 +87,7 @@
             <div data-status="{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}primary{% else %}success{% endif %}">{{ message }}</div>
         {% endfor %}
     </div>
-    <script>
+    <script nonce="{{ request.csp_nonce }}">
         document.addEventListener('DOMContentLoaded', function () {
             var container = document.getElementById('django-messages');
             if (!container) return;
