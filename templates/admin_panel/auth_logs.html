@@ -10,14 +10,12 @@
                 <div class="uk-text-muted">Successful sign-ins with IP address and client</div>
             </div>
         </div>
-        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div>
-                <form method="post" action="{% url 'admin_panel:auth_log_clear' %}" class="js-confirm" data-message="Clear the entire authentication log?">
-                    {% csrf_token %}
-                    <button class="uk-button uk-button-danger" type="submit"><span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear log</button>
-                </form>
-            </div>
-            <div><a class="uk-button uk-button-default" href="{% url 'admin_panel:dashboard' %}">Back to admin panel</a></div>
+        <div class="app-actions">
+            <form method="post" action="{% url 'admin_panel:auth_log_clear' %}" class="js-confirm" data-message="Clear the entire authentication log?">
+                {% csrf_token %}
+                <button class="uk-button uk-button-danger" type="submit"><span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear log</button>
+            </form>
+            <a class="uk-button uk-button-default" href="{% url 'admin_panel:dashboard' %}">Back to admin panel</a>
         </div>
     </div>
 

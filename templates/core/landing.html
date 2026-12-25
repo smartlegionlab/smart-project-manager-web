@@ -11,7 +11,7 @@
                 <p class="app-landing-lead">
                     {{ site_config.description }}
                 </p>
-                <div class="uk-margin-large-top uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+                <div class="uk-margin-large-top app-actions">
                     {% if request.user.is_authenticated %}
                         <div><a class="uk-button uk-button-primary uk-button-large" href="{% url 'projects:overview' %}"><span class="uk-margin-small-right" uk-icon="icon: grid"></span>Open workspace</a></div>
                     {% else %}
@@ -79,7 +79,7 @@
         <span class="app-kicker">Start now</span>
         <h2 class="uk-h2 uk-margin-small-top">One workspace for projects, tasks and ideas</h2>
         <p class="uk-text-muted">Sign in to continue, or create an account if registration is enabled on this installation.</p>
-        <div class="uk-margin-top uk-flex uk-flex-center uk-grid-small" uk-grid>
+        <div class="uk-margin-top app-actions uk-flex-center">
             {% if request.user.is_authenticated %}
                 <div><a class="uk-button uk-button-primary" href="{% url 'projects:overview' %}">Open workspace</a></div>
             {% else %}

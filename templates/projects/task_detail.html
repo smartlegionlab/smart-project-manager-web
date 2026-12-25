@@ -23,31 +23,27 @@
                 <div class="uk-text-muted">{{ project.name }}{% if task.due_date %} - due {{ task.due_date|date:"d M Y" }}{% endif %}</div>
             </div>
         </div>
-        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div>
-                <form method="post" action="{% url 'projects:task_toggle' task.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button class="uk-button {% if task.completed %}uk-button-default{% else %}uk-button-primary{% endif %}" type="submit">
-                        <span class="uk-margin-small-right" uk-icon="icon: check"></span>{% if task.completed %}Reopen task{% else %}Mark complete{% endif %}
-                    </button>
-                </form>
-            </div>
-            <div><a class="uk-button uk-button-default" href="#subtaskCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New subtask</a></div>
-            <div><a class="uk-button uk-button-default" href="{% url 'projects:task_update' task.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a></div>
-            <div>
-                <details class="app-dropdown">
-                    <summary class="app-dropdown-toggle" role="button">More <span uk-icon="icon: chevron-down; ratio: 0.7"></span></summary>
-                    <div class="app-row-menu-list">
-                        <a href="#subtaskCreateModal" uk-toggle><span uk-icon="icon: plus"></span>New subtask</a>
-                        <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:task_delete' task.pk %}" data-message="Delete this task and all its subtasks?">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{% url 'projects:detail' project.pk %}">
-                            <button type="submit" class="is-danger"><span uk-icon="icon: trash"></span>Delete task</button>
-                        </form>
-                    </div>
-                </details>
-            </div>
+        <div class="app-actions">
+            <form method="post" action="{% url 'projects:task_toggle' task.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="uk-button {% if task.completed %}uk-button-default{% else %}uk-button-primary{% endif %}" type="submit">
+                    <span class="uk-margin-small-right" uk-icon="icon: check"></span>{% if task.completed %}Reopen task{% else %}Mark complete{% endif %}
+                </button>
+            </form>
+            <a class="uk-button uk-button-default" href="#subtaskCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New subtask</a>
+            <a class="uk-button uk-button-default" href="{% url 'projects:task_update' task.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a>
+            <details class="app-dropdown">
+                <summary class="app-dropdown-toggle" role="button">More <span uk-icon="icon: chevron-down; ratio: 0.7"></span></summary>
+                <div class="app-row-menu-list">
+                    <a href="#subtaskCreateModal" uk-toggle><span uk-icon="icon: plus"></span>New subtask</a>
+                    <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:task_delete' task.pk %}" data-message="Delete this task and all its subtasks?">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'projects:detail' project.pk %}">
+                        <button type="submit" class="is-danger"><span uk-icon="icon: trash"></span>Delete task</button>
+                    </form>
+                </div>
+            </details>
         </div>
     </div>
 

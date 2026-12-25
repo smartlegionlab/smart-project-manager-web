@@ -19,18 +19,16 @@
                 <div class="uk-text-muted">{{ project.task_count }} tasks, {{ project.subtask_count }} subtasks{% if project.author %} - {{ project.author }}{% endif %}</div>
             </div>
         </div>
-        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div><a class="uk-button uk-button-primary" href="#taskCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New task</a></div>
-            <div><a class="uk-button uk-button-default" href="{% url 'projects:update' project.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a></div>
-            <div>
-                <details class="app-dropdown">
-                    <summary class="app-dropdown-toggle" role="button">More <span uk-icon="icon: chevron-down; ratio: 0.7"></span></summary>
-                    <div class="app-row-menu-list">
-                        <a href="{% url 'projects:export_markdown' project.pk %}"><span uk-icon="icon: download"></span>Export Markdown</a>
-                        <a href="#deleteProject" uk-toggle class="is-danger"><span uk-icon="icon: trash"></span>Delete project</a>
-                    </div>
-                </details>
-            </div>
+        <div class="app-actions">
+            <a class="uk-button uk-button-primary" href="#taskCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New task</a>
+            <a class="uk-button uk-button-default" href="{% url 'projects:update' project.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a>
+            <details class="app-dropdown">
+                <summary class="app-dropdown-toggle" role="button">More <span uk-icon="icon: chevron-down; ratio: 0.7"></span></summary>
+                <div class="app-row-menu-list">
+                    <a href="{% url 'projects:export_markdown' project.pk %}"><span uk-icon="icon: download"></span>Export Markdown</a>
+                    <a href="#deleteProject" uk-toggle class="is-danger"><span uk-icon="icon: trash"></span>Delete project</a>
+                </div>
+            </details>
         </div>
     </div>
 

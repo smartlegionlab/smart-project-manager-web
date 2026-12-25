@@ -10,9 +10,9 @@
                 <div class="uk-text-muted">Users, security switches and activity</div>
             </div>
         </div>
-        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div><a class="uk-button uk-button-default" href="{% url 'admin_panel:site_config' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Site configuration</a></div>
-            <div><a class="uk-button uk-button-default" href="{% url 'admin_panel:auth_logs' %}"><span class="uk-margin-small-right" uk-icon="icon: history"></span>Authentication log</a></div>
+        <div class="app-actions">
+            <a class="uk-button uk-button-default" href="{% url 'admin_panel:site_config' %}"><span class="uk-margin-small-right" uk-icon="icon: settings"></span>Site configuration</a>
+            <a class="uk-button uk-button-default" href="{% url 'admin_panel:auth_logs' %}"><span class="uk-margin-small-right" uk-icon="icon: history"></span>Authentication log</a>
         </div>
     </div>
 
@@ -29,7 +29,7 @@
                 <h2 class="uk-h5 uk-margin-remove">Recent accounts</h2>
                 <a class="uk-button uk-button-small uk-button-default" href="{% url 'admin_panel:users' %}">All users</a>
             </div>
-            <div class="uk-card-body uk-padding-remove-top">
+            <div class="uk-card-body uk-padding-remove-top uk-table-responsive">
                 <table class="uk-table uk-table-divider uk-table-middle uk-margin-remove">
                     <thead><tr><th>User</th><th>Registered</th><th>State</th></tr></thead>
                     <tbody>

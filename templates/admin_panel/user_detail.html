@@ -24,22 +24,18 @@
                 </div>
             </div>
         </div>
-        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div>
-                <form method="post" action="{% url 'admin_panel:user_toggle' target_user.pk %}">
-                    {% csrf_token %}
-                    <button class="uk-button {% if target_user.is_active %}uk-button-default{% else %}uk-button-primary{% endif %}" type="submit" {% if target_user.pk == request.user.pk %}disabled{% endif %}>
-                        {% if target_user.is_active %}Disable account{% else %}Enable account{% endif %}
-                    </button>
-                </form>
-            </div>
+        <div class="app-actions">
+            <form method="post" action="{% url 'admin_panel:user_toggle' target_user.pk %}">
+                {% csrf_token %}
+                <button class="uk-button {% if target_user.is_active %}uk-button-default{% else %}uk-button-primary{% endif %}" type="submit" {% if target_user.pk == request.user.pk %}disabled{% endif %}>
+                    {% if target_user.is_active %}Disable account{% else %}Enable account{% endif %}
+                </button>
+            </form>
             {% if not target_user.is_superuser and target_user.pk != request.user.pk %}
-                <div>
-                    <form method="post" action="{% url 'admin_panel:user_delete' target_user.pk %}" class="js-confirm" data-message="Delete this account and all owned data permanently?">
-                        {% csrf_token %}
-                        <button class="uk-button uk-button-danger" type="submit">Delete account</button>
-                    </form>
-                </div>
+                <form method="post" action="{% url 'admin_panel:user_delete' target_user.pk %}" class="js-confirm" data-message="Delete this account and all owned data permanently?">
+                    {% csrf_token %}
+                    <button class="uk-button uk-button-danger" type="submit">Delete account</button>
+                </form>
             {% endif %}
         </div>
     </div>

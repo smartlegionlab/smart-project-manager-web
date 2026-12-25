@@ -142,7 +142,7 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 .uk-dropdown-nav > li > a { color: var(--text); }
 .uk-dropdown-nav > li > a:hover { color: var(--primary); }
 .uk-nav > li > a:hover { color: var(--primary); }
-.uk-offcanvas-bar { background: var(--bg); width: 320px; }
+.uk-offcanvas-bar { background: var(--bg); width: min(320px, calc(100vw - 40px)); }
 .uk-offcanvas-close { color: var(--text); }
 .uk-nav-divider { border-top: 1px solid var(--border-soft); }
 
@@ -158,8 +158,28 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 .uk-badge { background: var(--primary); color: #fff; }
 
 .app-page { min-height: calc(100vh - 112px); }
-.app-main { min-width: 0; }
+.app-main { min-width: 0; overflow-wrap: anywhere; }
 .app-content { padding: 28px 32px 48px; }
+.app-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.app-title-row > h1, .app-title-row > h2, .app-title-row > h3 { min-width: 0; overflow-wrap: anywhere; }
+.app-label-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.app-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.app-actions > form { margin: 0; }
+.app-list-head-left > div { min-width: 0; }
+.app-list-head-left h1, .app-list-head-left h2, .app-list-head-left h3,
+.app-list-head-left .uk-text-muted { overflow-wrap: anywhere; }
+.app-detail-grid { min-width: 0; }
+.app-detail-grid > * { min-width: 0; }
+.app-crumbs { min-width: 0; }
+.app-crumbs a, .app-crumbs span { overflow-wrap: anywhere; }
+.app-project-name, .app-project-name a, .app-project-desc, .app-task-title, .app-task-desc, .app-idea-text,
+.app-phero h1, .app-phero-email, .app-profile-name { overflow-wrap: anywhere; }
+.app-project-grid, .app-project-card { min-width: 0; }
+.app-project-meta { flex-wrap: wrap; }
+.app-project-meta span { min-width: 0; overflow-wrap: anywhere; }
+.app-task-list, .app-task-row, .app-task-main, .app-task-side { min-width: 0; }
+.app-footer-links a { max-width: 100%; overflow-wrap: anywhere; }
+.uk-table td, .uk-table th { overflow-wrap: anywhere; }
 .app-kicker { display: inline-block; color: var(--primary); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .app-section-title { font-weight: 700; }
 .app-primary { color: var(--primary); }
@@ -217,7 +237,9 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 .app-menu-user-role { font-size: 0.8rem; color: var(--muted); }
 
 .app-footer { border-top: 1px solid var(--border-soft); background: var(--bg); padding: 30px 0 18px; color: var(--muted); }
-.app-footer-grid { padding-bottom: 22px; border-bottom: 1px solid var(--border-soft); }
+.app-footer-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)); gap: 26px; padding-bottom: 22px; border-bottom: 1px solid var(--border-soft); }
+.app-footer-col { min-width: 0; }
+.app-footer-col-brand { min-width: 0; }
 .app-footer-brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .app-footer-desc { margin: 12px 0 14px; max-width: 360px; line-height: 1.55; font-size: 0.9rem; }
 .app-footer-title { margin: 0 0 12px; color: var(--text); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -232,8 +254,6 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 
 .app-list-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .app-list-head-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.app-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.app-label-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .app-stat-icon, .app-feature-icon, .app-tile-icon {
     display: inline-flex;
     align-items: center;
@@ -316,7 +336,7 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 .app-task-row:last-child { border-bottom: 0; }
 .app-task-row:hover { background: var(--surface-2); }
 .app-task-main { flex: 1; min-width: 0; }
-.app-task-title { display: block; color: var(--text); font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-task-title { display: block; color: var(--text); font-weight: 600; text-decoration: none; white-space: normal; overflow-wrap: anywhere; }
 .app-task-title:hover { color: var(--primary); text-decoration: none; }
 .app-task-title.is-done { color: var(--muted); text-decoration: line-through; }
 .app-task-desc { color: var(--muted); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -443,7 +463,9 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
     box-shadow: var(--shadow);
 }
 .app-phero { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding: 26px 30px; }
-.app-phero-info { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.app-phero-info { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; min-width: 0; }
+.app-phero-info > div { min-width: 0; }
+.app-phero-email { overflow-wrap: anywhere; }
 .app-phero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .app-landing { padding: 64px 0 52px; position: relative; overflow: hidden; }
@@ -524,7 +546,7 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
 
 .uk-modal-dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border-soft); border-radius: var(--radius); box-shadow: var(--shadow); }
 .uk-modal-title { color: var(--text); }
-.app-modal { width: 640px; max-width: calc(100vw - 32px); padding: 28px 30px; }
+.app-modal { width: 640px; max-width: calc(100vw - 32px); max-height: calc(100vh - 40px); overflow-y: auto; padding: 28px 30px; }
 .app-modal .uk-modal-title { padding-right: 36px; }
 .app-modal .uk-modal-close-default { top: 16px; right: 16px; }
 .uk-modal-header { background: transparent; border-bottom: 1px solid var(--border-soft); }
@@ -570,23 +592,46 @@ a:hover, .uk-link:hover { color: var(--primary-hover); }
     .app-task-side .app-task-progress { display: none; }
     .app-landing-title { font-size: 2rem; }
     .app-auth-card .uk-card-body { padding: 28px 22px; }
+    .app-list-head { align-items: flex-start; }
+    .app-list-head > .app-actions { width: 100%; }
+    .app-footer-grid { grid-template-columns: 1fr 1fr; }
+    .app-footer-col-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 639px) {
     .app-content { padding: 16px 12px 32px; }
     .app-stat-grid { grid-template-columns: repeat(2, 1fr); }
     .app-project-grid { grid-template-columns: 1fr; }
-    .app-auth-card .uk-card-body { padding: 28px 22px; }
+    .app-auth .uk-container { padding-left: 16px; padding-right: 16px; }
+    .app-auth-card .uk-card-body { padding: 24px 18px; }
     .app-auth-grid { grid-template-columns: 1fr; gap: 0; }
     .app-auth-field { grid-column: 1 / -1; }
     .app-modal { padding: 24px 20px; }
+    .app-list-head { align-items: flex-start; }
+    .app-list-head-left { width: 100%; align-items: flex-start; }
+    .app-list-head > .app-actions { width: 100%; }
     .app-task-row { gap: 10px; padding: 12px; flex-wrap: wrap; }
-    .app-task-side { width: 100%; justify-content: space-between; }
-    .app-task-side .app-task-progress { display: block; flex: 1; }
+    .app-task-main { flex: 1 1 0; }
+    .app-task-title { white-space: normal; overflow-wrap: anywhere; }
+    .app-task-side { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 10px; }
+    .app-task-side .app-task-progress { display: block; flex: 1 1 120px; }
+    .app-task-due { margin-left: auto; }
     .app-quick-add { flex-wrap: wrap; }
     .app-quick-add .uk-select { width: 100%; }
+    .app-project-foot { flex-wrap: wrap; }
+    .app-idea-row { flex-wrap: wrap; }
+    .app-idea-text { flex: 1 1 100%; order: 2; }
+    .app-idea-date { order: 1; margin-left: auto; }
+    .app-idea-row .app-row-menu { order: 1; }
     .app-backup-grid { grid-template-columns: 1fr; }
     .uk-notification-top-right { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; }
     .app-search { min-width: 0; width: 100%; }
-    .app-phero { padding: 20px; }
+    .app-phero { padding: 20px; align-items: flex-start; }
+    .app-phero-info { align-items: flex-start; }
+    .app-phero-actions { width: 100%; }
     .app-avatar-xl { width: 64px; height: 64px; font-size: 1.4rem; }
+    .app-dropdown .app-row-menu-list { max-width: calc(100vw - 24px); }
+    .app-footer-grid { grid-template-columns: 1fr; }
+    .app-footer-col-brand { grid-column: auto; }
+    .app-footer-social { margin-top: 4px; }
+    .app-footer-bottom { flex-direction: column; align-items: flex-start; }
 }

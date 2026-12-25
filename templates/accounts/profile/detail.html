@@ -9,7 +9,7 @@
                     <span class="app-avatar app-avatar-xl">{{ request.user.initials }}</span>
                     <div>
                         <h1 class="uk-h2 uk-margin-remove">{{ request.user.full_name|default:request.user.email }}</h1>
-                        <div class="uk-text-muted">{{ request.user.email }}</div>
+                        <div class="uk-text-muted app-phero-email">{{ request.user.email }}</div>
                         <div class="app-label-row uk-margin-small-top">
                             <span class="uk-label {% if request.user.is_superuser %}uk-label-danger{% else %}uk-label-success{% endif %}">
                                 {% if request.user.is_superuser %}Administrator{% else %}Member{% endif %}
@@ -42,7 +42,7 @@
         <div class="app-detail-grid">
             <div class="uk-card uk-card-default">
                 <div class="uk-card-header"><h2 class="uk-h5 uk-margin-remove">Recent sign-ins</h2></div>
-                <div class="uk-card-body uk-padding-remove-top">
+                <div class="uk-card-body uk-padding-remove-top uk-table-responsive">
                     {% if auth_logs %}
                         <table class="uk-table uk-table-divider uk-table-middle uk-margin-remove">
                             <thead><tr><th>Time</th><th>IP address</th><th>Client</th></tr></thead>

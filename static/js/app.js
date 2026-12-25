@@ -153,8 +153,41 @@
         });
     }
 
+    function setupDropdownPositioning() {
+        function clamp(details) {
+            var list = details.querySelector('.app-row-menu-list');
+            if (!list) {
+                return;
+            }
+            list.style.left = '';
+            list.style.right = '';
+            if (window.innerWidth > 639) {
+                return;
+            }
+            var rect = list.getBoundingClientRect();
+            if (rect.left < 12) {
+                list.style.left = '0';
+                list.style.right = 'auto';
+            } else if (rect.right > window.innerWidth - 12) {
+                list.style.left = 'auto';
+                list.style.right = '0';
+            }
+        }
+
+        document.addEventListener('toggle', function (event) {
+            if (event.target.matches && event.target.matches('details.app-dropdown') && event.target.open) {
+                clamp(event.target);
+            }
+        }, true);
+
+        window.addEventListener('resize', function () {
+            document.querySelectorAll('details.app-dropdown[open]').forEach(clamp);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupConfirmations();
         setupPalette();
+        setupDropdownPositioning();
     });
 }());

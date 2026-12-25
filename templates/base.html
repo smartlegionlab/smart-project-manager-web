@@ -214,8 +214,8 @@
 
 <footer class="app-footer">
     <div class="uk-container uk-container-expand">
-        <div class="uk-grid app-footer-grid" uk-grid>
-            <div class="uk-width-1-1@s uk-width-2-5@m">
+        <div class="app-footer-grid">
+            <div class="app-footer-col app-footer-col-brand">
                 <div class="app-footer-brand">
                     <svg class="app-logo-mark" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
@@ -231,7 +231,7 @@
                     <a href="mailto:{{ site_config.email|default:app_email }}" aria-label="Email"><span uk-icon="icon: mail"></span></a>
                 </div>
             </div>
-            <div class="uk-width-1-2@s uk-width-1-5@m">
+            <div class="app-footer-col">
                 <h4 class="app-footer-title">Product</h4>
                 <ul class="uk-list app-footer-links">
                     {% if request.user.is_authenticated %}
@@ -245,7 +245,7 @@
                     <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/blob/master/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: history"></span>Changelog</a></li>
                 </ul>
             </div>
-            <div class="uk-width-1-2@s uk-width-1-5@m">
+            <div class="app-footer-col">
                 <h4 class="app-footer-title">Security</h4>
                 <ul class="uk-list app-footer-links">
                     {% if request.user.is_authenticated and site_config.two_factor_enabled %}
@@ -257,7 +257,7 @@
                     <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/issues" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: warning"></span>Report an issue</a></li>
                 </ul>
             </div>
-            <div class="uk-width-1-1@s uk-width-1-5@m">
+            <div class="app-footer-col">
                 <h4 class="app-footer-title">Contact</h4>
                 <ul class="uk-list app-footer-links">
                     <li><a href="mailto:{{ site_config.email|default:app_email }}"><span uk-icon="icon: mail"></span>{{ site_config.email|default:app_email }}</a></li>

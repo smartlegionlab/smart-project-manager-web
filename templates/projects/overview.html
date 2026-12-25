@@ -11,10 +11,10 @@
                 <div class="uk-text-muted">Projects, progress and outstanding work</div>
             </div>
         </div>
-        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
-            <div><a class="uk-button uk-button-primary" href="#projectCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a></div>
-            <div><a class="uk-button uk-button-default" href="{% url 'projects:export' %}"><span class="uk-margin-small-right" uk-icon="icon: download"></span>Export</a></div>
-            <div><button class="uk-button uk-button-default" type="button" id="importBtn"><span class="uk-margin-small-right" uk-icon="icon: upload"></span>Import</button></div>
+        <div class="app-actions">
+            <a class="uk-button uk-button-primary" href="#projectCreateModal" uk-toggle><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a>
+            <a class="uk-button uk-button-default" href="{% url 'projects:export' %}"><span class="uk-margin-small-right" uk-icon="icon: download"></span>Export</a>
+            <button class="uk-button uk-button-default" type="button" id="importBtn"><span class="uk-margin-small-right" uk-icon="icon: upload"></span>Import</button>
             <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
     </div>
