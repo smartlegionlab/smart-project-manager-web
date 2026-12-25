@@ -389,7 +389,7 @@ Press `Ctrl+K` or click Search in the sidebar. The palette queries `/projects/se
 - 2FA secrets and backup codes are stored server-side; backup codes are hashed with the configured password hasher.
 - Login attempts are throttled per email address and IP address, with an additional per-IP ceiling. Two-factor failures are throttled per user and IP across sessions, not only within one session.
 - The default local-memory cache is per process. Set `CACHE_URL` to a file path, Redis or Memcached when several workers or hosts must share throttling counters.
-- With `DJANGO_ENV=production`, startup fails when `SECRET_KEY` is shorter than 50 characters or `ALLOWED_HOSTS` contains `*`; `DEBUG=True` is forced to `False`.
+- With `DJANGO_ENV=production`, startup fails when `SECRET_KEY` is shorter than 50 characters, contains a placeholder marker such as `change-me`, or `ALLOWED_HOSTS` contains `*`; `DEBUG=True` is forced to `False`.
 - `/health/` is a dependency-free liveness probe. `/health/ready/` verifies the database and cache and returns 503 on failure.
 - `manage.py backup` writes a validated JSON fixture with an optional media archive; `manage.py restore --yes` keeps a safety copy before replacing data.
 - Email verification and two-factor authentication are deployment options, not mandatory defaults.

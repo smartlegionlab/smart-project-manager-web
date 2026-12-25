@@ -26,10 +26,12 @@ ALLOWED_HOSTS = ['*'] if DEBUG else [
 if not DEBUG and not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
+PLACEHOLDER_SECRETS = ('change-me', 'development-key')
+
 if PRODUCTION and not TESTING:
-    if SECRET_KEY == 'django-insecure-smart-project-manager-development-key' or len(SECRET_KEY) < 50:
+    if len(SECRET_KEY) < 50 or any(marker in SECRET_KEY.lower() for marker in PLACEHOLDER_SECRETS):
         raise ImproperlyConfigured(
-            'DJANGO_ENV=production requires SECRET_KEY with at least 50 characters.'
+            'DJANGO_ENV=production requires a unique SECRET_KEY with at least 50 characters.'
         )
     if '*' in ALLOWED_HOSTS:
         raise ImproperlyConfigured(

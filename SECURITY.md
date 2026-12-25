@@ -90,7 +90,7 @@ Residual risks:
 
 ## Deployment hardening
 
-- Set a unique `SECRET_KEY` of 50 or more characters and `DJANGO_ENV=production`. Startup then rejects short secrets and wildcard hosts.
+- Set a unique `SECRET_KEY` of 50 or more characters and `DJANGO_ENV=production`. Startup then rejects short or placeholder secrets and wildcard hosts.
 - Serve the application over HTTPS and set `SECURE_SSL_REDIRECT=True`.
 - Restrict `ALLOWED_HOSTS` to the deployment host names and list public origins in `CSRF_TRUSTED_ORIGINS`.
 - Set `TRUST_X_FORWARDED_FOR=True` only when a controlled reverse proxy overwrites the header.

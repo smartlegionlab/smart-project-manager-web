@@ -31,7 +31,7 @@ Copy `.env.example` to `.env` and set at least:
 | `TRUST_X_FORWARDED_FOR` | `True` only behind a trusted proxy |
 | `TIME_ZONE` | your local zone, for example `Europe/Berlin` |
 
-With `DJANGO_ENV=production` the application refuses to start when `SECRET_KEY` is shorter than 50 characters or when `ALLOWED_HOSTS` contains `*`. `DEBUG=True` is forced to `False`. This prevents an accidentally public development instance.
+With `DJANGO_ENV=production` the application refuses to start when `SECRET_KEY` is shorter than 50 characters, contains a placeholder marker such as `change-me`, or when `ALLOWED_HOSTS` contains `*`. `DEBUG=True` is forced to `False`. This prevents an accidentally public development instance.
 
 Generate a key:
 

@@ -13,7 +13,7 @@ The format follows Keep a Changelog and Semantic Versioning.
 - Request identifier middleware with the `X-Request-ID` response header and log correlation.
 - Structured JSON logging with `LOG_FORMAT=json`.
 - `Permissions-Policy` and a nonce-based Content Security Policy for application pages.
-- Production settings validation: `DJANGO_ENV=production` rejects a `SECRET_KEY` shorter than 50 characters and a wildcard `ALLOWED_HOSTS`, and forces `DEBUG=False`.
+- Production settings validation: `DJANGO_ENV=production` rejects a `SECRET_KEY` shorter than 50 characters, placeholder secrets such as `change-me` and a wildcard `ALLOWED_HOSTS`, and forces `DEBUG=False`.
 - `manage.py backup` and `manage.py restore` with JSON validation, atomic writes, a pre-restore safety copy and path traversal protection for media archives.
 - `manage.py query_report` for query counts and repeated statements on the main pages.
 - Pagination for the admin user list and authentication log.
