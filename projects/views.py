@@ -21,6 +21,7 @@ from projects.forms import (
     TaskForm,
 )
 from projects.models import Idea, Project, Subtask, Task
+from projects.selectors import navigation_projects, owned_project, owned_projects, owned_task
 from projects.services.import_export import export_user_data, import_user_data
 from projects.services.markdown import build_project_markdown
 from projects.services.statistics import get_user_statistics
@@ -40,18 +41,15 @@ def _redirect_back(request, fallback):
 
 
 def _user_projects(user):
-    return Project.objects.filter(owner=user)
+    return owned_projects(user)
 
 
 def _get_project(request, pk):
-    return get_object_or_404(_user_projects(request.user), pk=pk)
+    return owned_project(request.user, pk)
 
 
 def _get_task(request, pk):
-    return get_object_or_404(
-        Task.objects.select_related('project').filter(project__owner=request.user),
-        pk=pk,
-    )
+    return owned_task(request.user, pk)
 
 
 def _get_subtask(request, pk):
@@ -140,9 +138,7 @@ def project_detail_view(request, pk):
         open_task_modal = True
         messages.error(request, 'Please correct the errors below.')
 
-    all_tasks = list(
-        project.tasks.prefetch_related('subtasks').order_by('created_at')
-    )
+    all_tasks = list(project.tasks.all())
     query = (request.GET.get('q') or '').strip()
     mode = request.GET.get('filter', 'all')
     if mode not in {'all', 'active', 'done', 'overdue'}:
@@ -241,7 +237,7 @@ def task_detail_view(request, pk):
         open_subtask_modal = True
         messages.error(request, 'Please correct the errors below.')
 
-    all_subtasks = list(task.subtasks.order_by('created_at'))
+    all_subtasks = list(task.subtasks.all())
     query = (request.GET.get('q') or '').strip()
     mode = request.GET.get('filter', 'all')
     if mode not in {'all', 'active', 'done'}:
@@ -389,7 +385,7 @@ def idea_list_view(request):
     ideas = Idea.objects.filter(owner=request.user)
     if query:
         ideas = ideas.filter(text__icontains=query)
-    projects = _user_projects(request.user).order_by('name')
+    projects = navigation_projects(request.user)
     return render(
         request,
         'projects/idea_list.html',

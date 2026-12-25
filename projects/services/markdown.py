@@ -1,6 +1,18 @@
 from datetime import datetime
 
-from projects.models import Priority
+from projects.models import Priority, calculate_progress
+
+
+def _status_for_progress(progress):
+    if progress >= 100:
+        return 'Completed'
+    if progress > 70:
+        return 'In Progress'
+    if progress > 30:
+        return 'Active'
+    if progress > 0:
+        return 'Started'
+    return 'Not Started'
 
 
 def _format_date(value):
@@ -26,12 +38,14 @@ def _format_short_date(value):
 
 
 def build_project_markdown(project):
-    tasks = list(project.tasks.all())
+    tasks = list(project.tasks.prefetch_related('subtasks'))
     total_tasks = len(tasks)
     completed_tasks = sum(1 for task in tasks if task.completed)
-    total_subtasks = sum(task.subtask_count for task in tasks)
-    completed_subtasks = sum(task.completed_subtask_count for task in tasks)
-    progress = project.progress
+    total_subtasks = sum(len(task.subtasks.all()) for task in tasks)
+    completed_subtasks = sum(
+        1 for task in tasks for subtask in task.subtasks.all() if subtask.completed
+    )
+    progress = calculate_progress(total_tasks, completed_tasks)
 
     lines = [
         f'# {project.name}',
@@ -46,7 +60,7 @@ def build_project_markdown(project):
         f'**Progress:** {progress:.0f}% ({completed_tasks}/{total_tasks} tasks, '
         f'{completed_subtasks}/{total_subtasks} subtasks)  '
     )
-    lines.append(f'**Status:** {project.status}  ')
+    lines.append(f'**Status:** {_status_for_progress(progress)}  ')
     lines.append('')
     lines.append('---')
     lines.append('')
@@ -61,19 +75,24 @@ def build_project_markdown(project):
         lines.extend(['_No tasks yet._', ''])
     else:
         for index, task in enumerate(tasks, start=1):
+            subtasks = list(task.subtasks.all())
+            total = len(subtasks)
+            completed = sum(1 for subtask in subtasks if subtask.completed)
+            task_progress = (
+                calculate_progress(total, completed) if total else (100.0 if task.completed else 0.0)
+            )
             lines.append(f'### {index}. {task.title}')
             lines.append('')
             lines.append(f'- **Priority:** {Priority(task.priority).label}')
             lines.append(f'- **Status:** {"Completed" if task.completed else "Pending"}')
             if task.due_date:
                 lines.append(f'- **Due:** {_format_short_date(task.due_date)}')
-            if task.subtask_count:
+            if total:
                 lines.append(
-                    f'- **Progress:** {task.progress:.0f}% '
-                    f'({task.completed_subtask_count}/{task.subtask_count} subtasks)'
+                    f'- **Progress:** {task_progress:.0f}% ({completed}/{total} subtasks)'
                 )
             else:
-                lines.append(f'- **Progress:** {task.progress:.0f}%')
+                lines.append(f'- **Progress:** {task_progress:.0f}%')
             created = _format_short_date(task.created_at)
             if created:
                 lines.append(f'- **Created:** {created}')
@@ -82,7 +101,6 @@ def build_project_markdown(project):
             if task.description:
                 lines.extend([task.description, ''])
 
-            subtasks = list(task.subtasks.all())
             if subtasks:
                 lines.append(f'**Subtasks ({len(subtasks)}):**')
                 lines.append('')

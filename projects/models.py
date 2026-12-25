@@ -29,6 +29,7 @@ class Project(models.Model):
         ordering = ['created_at']
         indexes = [
             models.Index(fields=['owner', 'created_at']),
+            models.Index(fields=['owner', '-updated_at']),
         ]
 
     def __str__(self):
@@ -103,6 +104,7 @@ class Task(models.Model):
         ordering = ['created_at']
         indexes = [
             models.Index(fields=['project', 'created_at']),
+            models.Index(fields=['project', 'completed']),
             models.Index(fields=['due_date']),
         ]
 
@@ -169,6 +171,7 @@ class Subtask(models.Model):
         ordering = ['created_at']
         indexes = [
             models.Index(fields=['task', 'created_at']),
+            models.Index(fields=['task', 'completed']),
         ]
 
     def __str__(self):
