@@ -3,7 +3,7 @@
 {% block content %}
 <section class="app-auth">
     <div class="uk-container">
-        <div class="uk-card uk-card-default app-auth-card">
+        <div class="uk-card uk-card-default app-auth-card app-auth-card-register">
             <div class="uk-card-body">
                 <div class="app-auth-logo">
                     <svg class="app-logo-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -25,8 +25,19 @@
                     {% endif %}
                     <form class="app-auth-form" method="post" novalidate>
                         {% csrf_token %}
-                        {% include 'partials/form.html' with form=form %}
-                        <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
+                        {% if form.non_field_errors %}
+                            <div class="uk-alert uk-alert-danger" uk-alert>
+                                {% for error in form.non_field_errors %}<p class="uk-margin-remove">{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="app-auth-grid">
+                            {% for field in form %}
+                                <div class="app-auth-field {% if field.name == 'email' %}is-full{% endif %}">
+                                    {% include 'partials/field.html' with field=field %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button class="uk-button uk-button-primary uk-width-1-1 uk-margin-top" type="submit">
                             <span class="uk-margin-small-right" uk-icon="icon: user"></span>Create account
                         </button>
                     </form>

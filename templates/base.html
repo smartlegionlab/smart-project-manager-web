@@ -110,7 +110,7 @@
                             <li class="{% if request.resolver_match.url_name == 'overview' %}uk-active{% endif %}">
                                 <a href="{% url 'projects:overview' %}"><span uk-icon="icon: grid"></span><span>Overview</span></a>
                             </li>
-                            <li class="{% if request.resolver_match.url_name == 'ideas' or request.resolver_match.url_name == 'idea_create' or request.resolver_match.url_name == 'idea_update' %}uk-active{% endif %}">
+                            <li class="{% if request.resolver_match.url_name == 'ideas' or request.resolver_match.url_name == 'idea_update' %}uk-active{% endif %}">
                                 <a href="{% url 'projects:ideas' %}"><span uk-icon="icon: bolt"></span><span>Ideas</span></a>
                             </li>
                             <li class="uk-nav-header app-nav-header">Projects</li>
@@ -122,7 +122,7 @@
                                 <li class="app-side-empty">No projects yet</li>
                             {% endfor %}
                             <li>
-                                <a href="{% url 'projects:create' %}"><span uk-icon="icon: plus"></span><span>New project</span></a>
+                                <a href="{% url 'projects:overview' %}?new=project"><span uk-icon="icon: plus"></span><span>New project</span></a>
                             </li>
                             <li class="uk-nav-header app-nav-header">Account</li>
                             <li class="{% if request.resolver_match.url_name == 'profile' %}uk-active{% endif %}">
@@ -189,7 +189,7 @@
             <ul class="uk-nav uk-nav-default app-side-nav">
                 <li><a href="{% url 'projects:overview' %}"><span uk-icon="icon: grid"></span><span>Overview</span></a></li>
                 <li><a href="{% url 'projects:ideas' %}"><span uk-icon="icon: bolt"></span><span>Ideas</span></a></li>
-                <li><a href="{% url 'projects:create' %}"><span uk-icon="icon: plus"></span><span>New project</span></a></li>
+                <li><a href="{% url 'projects:overview' %}?new=project"><span uk-icon="icon: plus"></span><span>New project</span></a></li>
                 <li class="uk-nav-header app-nav-header">Account</li>
                 <li><a href="{% url 'accounts:profile' %}"><span uk-icon="icon: user"></span><span>Profile</span></a></li>
                 <li><a href="{% url 'accounts:profile_update' %}"><span uk-icon="icon: settings"></span><span>Settings</span></a></li>
@@ -214,9 +214,60 @@
 
 <footer class="app-footer">
     <div class="uk-container uk-container-expand">
+        <div class="uk-grid app-footer-grid" uk-grid>
+            <div class="uk-width-1-1@s uk-width-2-5@m">
+                <div class="app-footer-brand">
+                    <svg class="app-logo-mark" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M7 9h6M7 13h10M7 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <span class="uk-text-bold">{{ site_config.name|default:"Smart Project Manager" }}</span>
+                    <span class="uk-text-muted">{{ app_version }}</span>
+                </div>
+                <p class="uk-text-muted app-footer-desc">{{ site_config.description|default:"Hierarchical project and task management for teams and individuals." }}</p>
+                <div class="app-footer-social">
+                    <a href="https://github.com/smartlegionlab/smart-project-manager-web" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span uk-icon="icon: github"></span></a>
+                    <a href="https://smartlegionlab.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Website"><span uk-icon="icon: world"></span></a>
+                    <a href="mailto:{{ site_config.email|default:app_email }}" aria-label="Email"><span uk-icon="icon: mail"></span></a>
+                </div>
+            </div>
+            <div class="uk-width-1-2@s uk-width-1-5@m">
+                <h4 class="app-footer-title">Product</h4>
+                <ul class="uk-list app-footer-links">
+                    {% if request.user.is_authenticated %}
+                        <li><a href="{% url 'projects:overview' %}"><span uk-icon="icon: grid"></span>Overview</a></li>
+                        <li><a href="{% url 'projects:ideas' %}"><span uk-icon="icon: bolt"></span>Ideas</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:login' %}"><span uk-icon="icon: sign-in"></span>Sign in</a></li>
+                    {% endif %}
+                    <li><a href="https://github.com/smartlegionlab/smart-project-manager-web" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: github"></span>Repository</a></li>
+                    <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/blob/master/ROADMAP.md" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: file-text"></span>Roadmap</a></li>
+                </ul>
+            </div>
+            <div class="uk-width-1-2@s uk-width-1-5@m">
+                <h4 class="app-footer-title">Security</h4>
+                <ul class="uk-list app-footer-links">
+                    {% if request.user.is_authenticated and site_config.two_factor_enabled %}
+                        <li><a href="{% if request.user.is_2fa_enabled %}{% url 'accounts:two_factor_manage' %}{% else %}{% url 'accounts:two_factor_setup' %}{% endif %}"><span uk-icon="icon: lock"></span>Two-factor</a></li>
+                    {% endif %}
+                    <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/blob/master/DISCLAIMER.md" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: warning"></span>Disclaimer</a></li>
+                    <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/blob/master/SECURITY.md" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: lock"></span>Security policy</a></li>
+                    <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/blob/master/LICENSE" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: file-text"></span>BSD-3 License</a></li>
+                    <li><a href="https://github.com/smartlegionlab/smart-project-manager-web/issues" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: warning"></span>Report an issue</a></li>
+                </ul>
+            </div>
+            <div class="uk-width-1-1@s uk-width-1-5@m">
+                <h4 class="app-footer-title">Contact</h4>
+                <ul class="uk-list app-footer-links">
+                    <li><a href="mailto:{{ site_config.email|default:app_email }}"><span uk-icon="icon: mail"></span>{{ site_config.email|default:app_email }}</a></li>
+                    <li><a href="https://github.com/smartlegionlab" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: github"></span>smartlegionlab</a></li>
+                    <li><a href="https://smartlegionlab.github.io/" target="_blank" rel="noopener noreferrer"><span uk-icon="icon: world"></span>smartlegionlab.github.io</a></li>
+                </ul>
+            </div>
+        </div>
         <div class="app-footer-bottom">
-            <span>{{ site_config.name|default:"Smart Project Manager" }} {{ app_version }}</span>
             <span>&copy; {% now "Y" %} {{ app_author }}. All rights reserved.</span>
+            <span>{{ app_version }} &middot; Smart Legion Lab</span>
         </div>
     </div>
 </footer>
