@@ -6,6 +6,7 @@ import qrcode
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
@@ -45,8 +46,11 @@ def two_factor_verify_view(request):
 
     user = get_object_or_404(User, pk=pending_user_id)
     failed_attempts = int(request.session.get('2fa_failed_attempts', 0))
+    client_ip = get_client_ip(request)
+    throttle_key = f'2fa_attempts_{user.pk}_{client_ip}'
+    cache_attempts = int(cache.get(throttle_key, 0))
 
-    if failed_attempts >= MAX_2FA_ATTEMPTS:
+    if failed_attempts >= MAX_2FA_ATTEMPTS or cache_attempts >= MAX_2FA_ATTEMPTS:
         for key in ('2fa_user_id', '2fa_next_url', '2fa_failed_attempts'):
             request.session.pop(key, None)
         messages.error(request, 'Too many failed authentication attempts. Please sign in again.')
@@ -58,10 +62,11 @@ def two_factor_verify_view(request):
             next_url = request.session.get('2fa_next_url', '')
             for key in ('2fa_user_id', '2fa_next_url', '2fa_failed_attempts'):
                 request.session.pop(key, None)
+            cache.delete(throttle_key)
             login(request, user)
             UserAuthLog.objects.create(
                 user=user,
-                ip=get_client_ip(request),
+                ip=client_ip,
                 user_agent=get_user_agent(request),
             )
             messages.success(request, f'Welcome back, {user.first_name}.')
@@ -69,6 +74,7 @@ def two_factor_verify_view(request):
 
         failed_attempts += 1
         request.session['2fa_failed_attempts'] = failed_attempts
+        cache.set(throttle_key, cache_attempts + 1, timeout=900)
         remaining = MAX_2FA_ATTEMPTS - failed_attempts
         if remaining > 0:
             messages.error(request, f'Invalid authentication code. {remaining} attempt(s) remaining.')

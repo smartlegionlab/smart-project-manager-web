@@ -60,9 +60,12 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
-            throttle_key = f'login_attempts_{get_client_ip(request)}_{email}'
+            client_ip = get_client_ip(request)
+            throttle_key = f'login_attempts_{client_ip}_{email}'
+            ip_throttle_key = f'login_attempts_ip_{client_ip}'
             attempts = cache.get(throttle_key, 0)
-            if attempts >= LOGIN_ATTEMPT_LIMIT:
+            ip_attempts = cache.get(ip_throttle_key, 0)
+            if attempts >= LOGIN_ATTEMPT_LIMIT or ip_attempts >= LOGIN_ATTEMPT_LIMIT * 4:
                 messages.error(request, 'Too many failed sign-in attempts. Try again in 15 minutes.')
                 return render(request, 'accounts/auth/login.html', {'form': form, 'next': next_url})
 
@@ -73,6 +76,7 @@ def login_view(request):
                     messages.error(request, 'This account is disabled. Contact an administrator.')
                 else:
                     cache.set(throttle_key, attempts + 1, timeout=LOGIN_ATTEMPT_TIMEOUT)
+                    cache.set(ip_throttle_key, ip_attempts + 1, timeout=LOGIN_ATTEMPT_TIMEOUT)
                     messages.error(request, 'Invalid email address or password.')
                 return render(request, 'accounts/auth/login.html', {'form': form, 'next': next_url})
 

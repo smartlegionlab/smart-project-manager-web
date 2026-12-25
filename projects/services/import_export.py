@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import transaction
 from django.utils import timezone
 
@@ -5,6 +7,18 @@ from projects.models import Idea, Priority, Project, Subtask, Task
 
 FORMAT_VERSION = 1
 FORMAT_NAME = 'smart-project-manager-web'
+URL_VALIDATOR = URLValidator(schemes=['http', 'https'])
+
+
+def _safe_link(value):
+    link = str(value or '').strip()[:500]
+    if not link:
+        return ''
+    try:
+        URL_VALIDATOR(link)
+    except ValidationError:
+        return ''
+    return link
 
 
 def _iso(value):
@@ -189,7 +203,7 @@ def import_user_data(user, data):
                 name=name[:100],
                 description=str(project_data.get('description') or '')[:2000],
                 author=str(project_data.get('author') or '')[:50],
-                link=str(project_data.get('link') or '')[:500],
+                link=_safe_link(project_data.get('link')),
             )
             project_count += 1
 
