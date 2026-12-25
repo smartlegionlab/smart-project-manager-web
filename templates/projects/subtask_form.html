@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Edit subtask{% else %}New subtask{% endif %}{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-large">
+        <nav class="app-crumbs uk-margin-bottom" aria-label="Breadcrumb">
+            <a href="{% url 'projects:overview' %}">Overview</a>
+            <span uk-icon="icon: chevron-right; ratio: 0.7"></span>
+            <a href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a>
+            <span uk-icon="icon: chevron-right; ratio: 0.7"></span>
+            <a href="{% url 'projects:task_detail' task.pk %}">{{ task.title }}</a>
+        </nav>
+        <div class="app-list-head uk-margin-bottom">
+            <div class="app-list-head-left">
+                <span class="app-stat-icon" uk-icon="icon: check"></span>
+                <div>
+                    <h1 class="uk-h3 uk-margin-remove-bottom">{% if mode == 'edit' %}Edit subtask{% else %}New subtask{% endif %}</h1>
+                    <div class="uk-text-muted">Task: {{ task.title }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="uk-card uk-card-default app-form-card">
+            <div class="uk-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/form.html' with form=form %}
+                    <div class="app-form-actions">
+                        <button class="uk-button uk-button-primary" type="submit">{% if mode == 'edit' %}Save changes{% else %}Create subtask{% endif %}</button>
+                        <a class="uk-button uk-button-default" href="{% url 'projects:task_detail' task.pk %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

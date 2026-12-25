@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: grid"></span>
+            <div>
+                <h1 class="uk-h3 uk-margin-remove-bottom">Overview</h1>
+                <div class="uk-text-muted">Projects, progress and outstanding work</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div><a class="uk-button uk-button-primary" href="{% url 'projects:create' %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a></div>
+            <div><a class="uk-button uk-button-default" href="{% url 'projects:export' %}"><span class="uk-margin-small-right" uk-icon="icon: download"></span>Export</a></div>
+            <div><button class="uk-button uk-button-default" type="button" id="importBtn"><span class="uk-margin-small-right" uk-icon="icon: upload"></span>Import</button></div>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+    </div>
+
+    <div class="app-stat-grid uk-margin-bottom">
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Projects</span><span class="app-stat-value">{{ stats.projects }}</span></div>
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Tasks</span><span class="app-stat-value">{{ stats.tasks }}</span><span class="app-stat-sub">{{ stats.active_tasks }} active</span></div>
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Completion</span><span class="app-stat-value">{{ stats.task_completion_rate }}%</span><span class="app-stat-sub">{{ stats.completed_tasks }} of {{ stats.tasks }} tasks</span></div>
+        <div class="uk-card uk-card-default app-stat"><span class="app-stat-label">Ideas</span><span class="app-stat-value">{{ stats.ideas }}</span><span class="app-stat-sub">{{ stats.subtasks }} subtasks</span></div>
+    </div>
+
+    <div class="app-toolbar uk-margin-bottom">
+        <form method="get" class="uk-flex uk-flex-middle app-search">
+            <span class="uk-margin-small-right uk-text-muted" uk-icon="icon: search"></span>
+            <input class="uk-input" type="search" name="q" value="{{ query }}" placeholder="Search projects" aria-label="Search projects">
+        </form>
+        {% if query %}
+            <a class="uk-button uk-button-text" href="{% url 'projects:overview' %}">Clear search</a>
+        {% endif %}
+    </div>
+
+    {% if projects %}
+        <div class="app-project-grid">
+            {% for project in projects %}
+                <div class="uk-card uk-card-default uk-card-hover app-project-card">
+                    <div class="uk-card-body">
+                        <div class="uk-flex uk-flex-middle uk-flex-between">
+                            <span class="app-status app-status-{{ project.status_slug }}">{{ project.status }}</span>
+                            <span class="uk-text-muted uk-text-small">{{ project.progress }}%</span>
+                        </div>
+                        <h2 class="app-project-name uk-margin-small-top"><a class="uk-link-text" href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a></h2>
+                        <p class="app-project-desc">{{ project.description|default:"No description."|truncatechars:140 }}</p>
+                        <div class="app-progress-row">
+                            <div class="app-progress"><div class="app-progress-bar {% if project.progress >= 100 %}is-complete{% endif %}" style="width: {{ project.progress }}%"></div></div>
+                            <span class="app-progress-value">{{ project.progress }}%</span>
+                        </div>
+                        <div class="app-project-foot">
+                            <div class="app-project-counters">
+                                <span><strong>{{ project.active_task_count }}</strong> active</span>
+                                {% if project.overdue_task_count %}<span class="uk-text-danger"><strong>{{ project.overdue_task_count }}</strong> overdue</span>{% endif %}
+                                <span><strong>{{ project.task_count }}</strong> tasks</span>
+                            </div>
+                            <a class="uk-button uk-button-small uk-button-default" href="{% url 'projects:detail' project.pk %}">Open</a>
+                        </div>
+                        <div class="app-project-meta">
+                            <span>Updated {{ project.updated_at|date:"d M Y" }}</span>
+                            {% if project.author %}<span>{{ project.author }}</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="uk-card uk-card-default">
+            <div class="app-empty">
+                <span class="app-empty-icon" uk-icon="icon: folder; ratio: 2"></span>
+                <h3>{% if query %}No projects match the search{% else %}No projects yet{% endif %}</h3>
+                <p>{% if query %}Try a different search term or clear the filter.{% else %}Create the first project to start tracking tasks and subtasks.{% endif %}</p>
+                {% if not query %}<a class="uk-button uk-button-primary uk-margin-top" href="{% url 'projects:create' %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New project</a>{% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block js %}
+<script>
+    (function () {
+        var importBtn = document.getElementById('importBtn');
+        var importFile = document.getElementById('importFile');
+        if (!importBtn || !importFile) return;
+        importBtn.addEventListener('click', function () { importFile.click(); });
+        importFile.addEventListener('change', function () {
+            var file = importFile.files && importFile.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                fetch('{% url "projects:import" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': appGetCookie('csrftoken')
+                    },
+                    body: reader.result
+                }).then(function (response) {
+                    return response.json().then(function (data) {
+                        return { ok: response.ok, data: data };
+                    });
+                }).then(function (result) {
+                    if (result.ok && result.data.success) {
+                        appNotify('Import complete. Reloading...', 'success');
+                        setTimeout(function () { window.location.reload(); }, 1200);
+                    } else {
+                        appNotify('Import failed: ' + (result.data.error || 'unknown error'), 'danger');
+                    }
+                }).catch(function () {
+                    appNotify('Import failed. Check the file and try again.', 'danger');
+                });
+            };
+            reader.readAsText(file);
+            importFile.value = '';
+        });
+    }());
+</script>
+{% endblock %}

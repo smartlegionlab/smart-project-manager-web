@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Ideas{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: bolt"></span>
+            <div>
+                <h1 class="uk-h3 uk-margin-remove-bottom">Ideas</h1>
+                <div class="uk-text-muted">Capture notes now, turn them into work later</div>
+            </div>
+        </div>
+        <a class="uk-button uk-button-primary" href="{% url 'projects:idea_create' %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New idea</a>
+    </div>
+
+    <div class="app-toolbar uk-margin-bottom">
+        <form method="get" class="uk-flex uk-flex-middle app-search">
+            <span class="uk-margin-small-right uk-text-muted" uk-icon="icon: search"></span>
+            <input class="uk-input" type="search" name="q" value="{{ query }}" placeholder="Search ideas" aria-label="Search ideas">
+        </form>
+        {% if query %}<a class="uk-button uk-button-text" href="{% url 'projects:ideas' %}">Clear search</a>{% endif %}
+    </div>
+
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body">
+            {% if ideas %}
+                <div class="app-idea-list">
+                    {% for idea in ideas %}
+                        <div class="app-idea-row">
+                            <span class="app-stat-icon" uk-icon="icon: bolt"></span>
+                            <div class="app-idea-text">{{ idea.text }}</div>
+                            <span class="app-idea-date">{{ idea.created_at|date:"d M Y, H:i" }}</span>
+                            <details class="app-row-menu">
+                                <summary aria-label="Idea actions">...</summary>
+                                <div class="app-row-menu-list">
+                                    <a href="{% url 'projects:idea_update' idea.pk %}"><span uk-icon="icon: pencil"></span>Edit idea</a>
+                                    <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:idea_to_project' idea.pk %}" data-message="Create a project from this idea and remove the idea?">
+                                        {% csrf_token %}
+                                        <button type="submit"><span uk-icon="icon: folder"></span>Convert to project</button>
+                                    </form>
+                                    {% if projects %}
+                                        <form class="app-row-menu-form" method="post" action="{% url 'projects:idea_to_task' idea.pk %}">
+                                            {% csrf_token %}
+                                            <label class="uk-text-muted uk-text-small" for="ideaProject{{ idea.pk }}">Convert to task in</label>
+                                            <select class="uk-select" id="ideaProject{{ idea.pk }}" name="project_id" required>
+                                                {% for project in projects %}<option value="{{ project.pk }}">{{ project.name }}</option>{% endfor %}
+                                            </select>
+                                            <button type="submit" class="uk-margin-small-top"><span uk-icon="icon: check"></span>Convert to task</button>
+                                        </form>
+                                    {% endif %}
+                                    <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:idea_delete' idea.pk %}" data-message="Delete this idea?">
+                                        {% csrf_token %}
+                                        <button type="submit" class="is-danger"><span uk-icon="icon: trash"></span>Delete idea</button>
+                                    </form>
+                                </div>
+                            </details>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="app-empty">
+                    <span class="app-empty-icon" uk-icon="icon: bolt; ratio: 2"></span>
+                    <h3>{% if query %}No ideas match the search{% else %}No ideas yet{% endif %}</h3>
+                    <p>{% if query %}Try a different search term.{% else %}Capture the first idea with the field below.{% endif %}</p>
+                </div>
+            {% endif %}
+            <form class="app-quick-add" method="post" action="{% url 'projects:idea_quick_add' %}">
+                {% csrf_token %}
+                <input class="uk-input" type="text" name="text" maxlength="500" placeholder="Capture an idea and press Enter" aria-label="New idea text" required>
+                <button class="uk-button uk-button-primary" type="submit"><span uk-icon="icon: plus"></span></button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

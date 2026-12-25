@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Edit idea{% else %}New idea{% endif %}{% endblock %}
+{% block content %}
+<div class="app-content">
+    <div class="uk-container uk-container-large">
+        <div class="app-list-head uk-margin-bottom">
+            <div class="app-list-head-left">
+                <span class="app-stat-icon" uk-icon="icon: bolt"></span>
+                <div>
+                    <h1 class="uk-h3 uk-margin-remove-bottom">{% if mode == 'edit' %}Edit idea{% else %}New idea{% endif %}</h1>
+                    <div class="uk-text-muted">Short notes for the future</div>
+                </div>
+            </div>
+            <a class="uk-button uk-button-default" href="{% url 'projects:ideas' %}">Back to ideas</a>
+        </div>
+        <div class="uk-card uk-card-default app-form-card">
+            <div class="uk-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/form.html' with form=form %}
+                    <div class="app-form-actions">
+                        <button class="uk-button uk-button-primary" type="submit">{% if mode == 'edit' %}Save changes{% else %}Capture idea{% endif %}</button>
+                        <a class="uk-button uk-button-default" href="{% url 'projects:ideas' %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

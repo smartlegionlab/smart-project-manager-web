@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="app-content">
+    <nav class="app-crumbs uk-margin-bottom" aria-label="Breadcrumb">
+        <a href="{% url 'projects:overview' %}">Overview</a>
+        <span uk-icon="icon: chevron-right; ratio: 0.7"></span>
+        <span>{{ project.name }}</span>
+    </nav>
+
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: folder"></span>
+            <div>
+                <div class="uk-flex uk-flex-middle uk-grid-small" uk-grid>
+                    <h1 class="uk-h3 uk-margin-remove-bottom">{{ project.name }}</h1>
+                    <span class="app-status app-status-{{ project.status_slug }}">{{ project.status }}</span>
+                </div>
+                <div class="uk-text-muted">{{ project.task_count }} tasks, {{ project.subtask_count }} subtasks{% if project.author %} - {{ project.author }}{% endif %}</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div><a class="uk-button uk-button-primary" href="{% url 'projects:task_create' project.pk %}"><span class="uk-margin-small-right" uk-icon="icon: plus"></span>New task</a></div>
+            <div><a class="uk-button uk-button-default" href="{% url 'projects:update' project.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a></div>
+            <div>
+                <details class="app-row-menu">
+                    <summary class="uk-button uk-button-default" role="button">More</summary>
+                    <div class="app-row-menu-list">
+                        <a href="{% url 'projects:export_markdown' project.pk %}"><span uk-icon="icon: download"></span>Export Markdown</a>
+                        <a href="#deleteProject" uk-toggle class="is-danger"><span uk-icon="icon: trash"></span>Delete project</a>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div class="uk-card uk-card-default uk-margin-bottom">
+        <div class="uk-card-body">
+            <div class="app-progress-row uk-margin-small-bottom">
+                <div class="app-progress"><div class="app-progress-bar {% if project.progress >= 100 %}is-complete{% endif %}" style="width: {{ project.progress }}%"></div></div>
+                <span class="app-progress-value">{{ project.progress }}%</span>
+            </div>
+            <div class="app-project-counters">
+                <span><strong>{{ project.completed_task_count }}</strong> completed</span>
+                <span><strong>{{ project.active_task_count }}</strong> active</span>
+                <span><strong>{{ project.overdue_task_count }}</strong> overdue</span>
+                <span><strong>{{ project.completed_subtask_count }}/{{ project.subtask_count }}</strong> subtasks</span>
+            </div>
+            <details class="uk-margin-top app-details">
+                <summary>Project details</summary>
+                <div class="uk-margin-top">
+                    {% if project.description %}<p class="uk-text-muted">{{ project.description|linebreaksbr }}</p>{% endif %}
+                    <div class="app-info-row"><span class="app-info-label">Author</span><span class="app-info-value">{{ project.author|default:"Not specified" }}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Link</span><span class="app-info-value">{% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noopener noreferrer">{{ project.link }}</a>{% else %}Not specified{% endif %}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Created</span><span class="app-info-value">{{ project.created_at|date:"d M Y, H:i" }}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Updated</span><span class="app-info-value">{{ project.updated_at|date:"d M Y, H:i" }}</span></div>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-header">
+            <div class="app-toolbar">
+                <form method="get" class="uk-flex uk-flex-middle app-search">
+                    <span class="uk-margin-small-right uk-text-muted" uk-icon="icon: search"></span>
+                    <input class="uk-input" type="search" name="q" value="{{ query }}" placeholder="Search tasks" aria-label="Search tasks">
+                    {% if mode != 'all' %}<input type="hidden" name="filter" value="{{ mode }}">{% endif %}
+                </form>
+                <div class="app-chips">
+                    <a class="app-chip {% if mode == 'all' %}is-active{% endif %}" href="?filter=all{% if query %}&amp;q={{ query|urlencode }}{% endif %}">All <span class="app-chip-count">{{ counts.all }}</span></a>
+                    <a class="app-chip {% if mode == 'active' %}is-active{% endif %}" href="?filter=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Active <span class="app-chip-count">{{ counts.active }}</span></a>
+                    <a class="app-chip {% if mode == 'done' %}is-active{% endif %}" href="?filter=done{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Done <span class="app-chip-count">{{ counts.done }}</span></a>
+                    <a class="app-chip {% if mode == 'overdue' %}is-active{% endif %}" href="?filter=overdue{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Overdue <span class="app-chip-count">{{ counts.overdue }}</span></a>
+                </div>
+            </div>
+        </div>
+        <div class="uk-card-body uk-padding-remove">
+            {% if tasks %}
+                <div class="app-task-list">
+                    {% for task in tasks %}
+                        <div class="app-task-row">
+                            <form class="app-check-form" method="post" action="{% url 'projects:task_toggle' task.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button class="app-check {% if task.completed %}is-checked{% endif %}" type="submit" aria-label="Toggle task completion">
+                                    {% if task.completed %}<span uk-icon="icon: check; ratio: 0.7"></span>{% endif %}
+                                </button>
+                            </form>
+                            <div class="app-task-main">
+                                <a class="app-task-title {% if task.completed %}is-done{% endif %}" href="{% url 'projects:task_detail' task.pk %}">{{ task.title }}</a>
+                                {% if task.description %}<div class="app-task-desc">{{ task.description|truncatechars:100 }}</div>{% endif %}
+                            </div>
+                            <div class="app-task-side">
+                                <span class="app-priority app-priority-{{ task.priority_slug }}">{{ task.priority_label }}</span>
+                                <div class="app-task-progress">
+                                    <div class="app-task-progress-label">{{ task.completed_subtask_count }}/{{ task.subtask_count }}</div>
+                                    <div class="app-progress"><div class="app-progress-bar {% if task.progress >= 100 %}is-complete{% endif %}" style="width: {{ task.progress }}%"></div></div>
+                                </div>
+                                <span class="app-task-due {% if task.overdue %}is-overdue{% endif %}">
+                                    {% if task.due_date %}{% if task.overdue %}Overdue {{ task.days_overdue }}d{% else %}{{ task.due_date|date:"d M Y" }}{% endif %}{% else %}No due date{% endif %}
+                                </span>
+                                <details class="app-row-menu">
+                                    <summary aria-label="Task actions">...</summary>
+                                    <div class="app-row-menu-list">
+                                        <a href="{% url 'projects:task_detail' task.pk %}"><span uk-icon="icon: info"></span>Open</a>
+                                        <a href="{% url 'projects:task_update' task.pk %}"><span uk-icon="icon: pencil"></span>Edit task</a>
+                                        <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:task_delete' task.pk %}" data-message="Delete this task and all its subtasks?">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="is-danger"><span uk-icon="icon: trash"></span>Delete task</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="app-empty">
+                    <span class="app-empty-icon" uk-icon="icon: check; ratio: 2"></span>
+                    <h3>{% if query or mode != 'all' %}No tasks match the current view{% else %}No tasks yet{% endif %}</h3>
+                    <p>{% if query or mode != 'all' %}Adjust the search or filter.{% else %}Add the first task with the field below.{% endif %}</p>
+                </div>
+            {% endif %}
+            <div class="uk-padding-small">
+                <form class="app-quick-add" method="post" action="{% url 'projects:quick_task' project.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <input class="uk-input" type="text" name="title" maxlength="100" placeholder="Add a task and press Enter" aria-label="New task title" required>
+                    <select class="uk-select" name="priority" aria-label="Task priority">
+                        <option value="3">Low</option>
+                        <option value="2">Medium</option>
+                        <option value="1">High</option>
+                    </select>
+                    <button class="uk-button uk-button-primary" type="submit"><span uk-icon="icon: plus"></span></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="deleteProject" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body">
+        <h2 class="uk-modal-title">Delete project</h2>
+        <p class="uk-text-muted">This removes the project, {{ project.task_count }} tasks and {{ project.subtask_count }} subtasks. This action cannot be undone.</p>
+        <form method="post" action="{% url 'projects:delete' project.pk %}">
+            {% csrf_token %}
+            <div class="uk-margin">
+                <label class="uk-form-label" for="deleteProjectName">Type the project name to confirm</label>
+                <input class="uk-input" id="deleteProjectName" type="text" name="confirmation" autocomplete="off" required>
+            </div>
+            <div class="uk-text-right">
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+                <button class="uk-button uk-button-danger" type="submit">Delete project</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<div class="app-content">
+    <nav class="app-crumbs uk-margin-bottom" aria-label="Breadcrumb">
+        <a href="{% url 'projects:overview' %}">Overview</a>
+        <span uk-icon="icon: chevron-right; ratio: 0.7"></span>
+        <a href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a>
+        <span uk-icon="icon: chevron-right; ratio: 0.7"></span>
+        <span>{{ task.title }}</span>
+    </nav>
+
+    <div class="app-list-head uk-margin-bottom">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: check"></span>
+            <div>
+                <div class="uk-flex uk-flex-middle uk-grid-small" uk-grid>
+                    <h1 class="uk-h3 uk-margin-remove-bottom {% if task.completed %}uk-text-muted{% endif %}">{{ task.title }}</h1>
+                    <span class="app-priority app-priority-{{ task.priority_slug }}">{{ task.priority_label }}</span>
+                    {% if task.completed %}<span class="uk-label uk-label-success">Completed</span>{% endif %}
+                    {% if task.overdue %}<span class="uk-label uk-label-danger">Overdue {{ task.days_overdue }}d</span>{% endif %}
+                </div>
+                <div class="uk-text-muted">{{ project.name }}{% if task.due_date %} - due {{ task.due_date|date:"d M Y" }}{% endif %}</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div>
+                <form method="post" action="{% url 'projects:task_toggle' task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="uk-button {% if task.completed %}uk-button-default{% else %}uk-button-primary{% endif %}" type="submit">
+                        <span class="uk-margin-small-right" uk-icon="icon: check"></span>{% if task.completed %}Reopen task{% else %}Mark complete{% endif %}
+                    </button>
+                </form>
+            </div>
+            <div><a class="uk-button uk-button-default" href="{% url 'projects:task_update' task.pk %}"><span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Edit</a></div>
+            <div>
+                <details class="app-row-menu">
+                    <summary class="uk-button uk-button-default" role="button">More</summary>
+                    <div class="app-row-menu-list">
+                        <a href="{% url 'projects:subtask_create' task.pk %}"><span uk-icon="icon: plus"></span>New subtask</a>
+                        <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:task_delete' task.pk %}" data-message="Delete this task and all its subtasks?">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'projects:detail' project.pk %}">
+                            <button type="submit" class="is-danger"><span uk-icon="icon: trash"></span>Delete task</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-detail-grid">
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-header">
+                <div class="app-toolbar">
+                    <h2 class="uk-h5 uk-margin-remove">Subtasks <span class="uk-text-muted">({{ counts.done }}/{{ counts.all }})</span></h2>
+                    <form method="get" class="uk-flex uk-flex-middle app-search">
+                        <span class="uk-margin-small-right uk-text-muted" uk-icon="icon: search"></span>
+                        <input class="uk-input" type="search" name="q" value="{{ query }}" placeholder="Search subtasks" aria-label="Search subtasks">
+                        {% if mode != 'all' %}<input type="hidden" name="filter" value="{{ mode }}">{% endif %}
+                    </form>
+                </div>
+                <div class="app-chips uk-margin-small-top">
+                    <a class="app-chip {% if mode == 'all' %}is-active{% endif %}" href="?filter=all{% if query %}&amp;q={{ query|urlencode }}{% endif %}">All <span class="app-chip-count">{{ counts.all }}</span></a>
+                    <a class="app-chip {% if mode == 'active' %}is-active{% endif %}" href="?filter=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Active <span class="app-chip-count">{{ counts.active }}</span></a>
+                    <a class="app-chip {% if mode == 'done' %}is-active{% endif %}" href="?filter=done{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Done <span class="app-chip-count">{{ counts.done }}</span></a>
+                </div>
+            </div>
+            <div class="uk-card-body uk-padding-remove">
+                {% if subtasks %}
+                    <div class="app-task-list">
+                        {% for subtask in subtasks %}
+                            <div class="app-task-row">
+                                <form class="app-check-form" method="post" action="{% url 'projects:subtask_toggle' subtask.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button class="app-check {% if subtask.completed %}is-checked{% endif %}" type="submit" aria-label="Toggle subtask completion">
+                                        {% if subtask.completed %}<span uk-icon="icon: check; ratio: 0.7"></span>{% endif %}
+                                    </button>
+                                </form>
+                                <div class="app-task-main">
+                                    <a class="app-task-title {% if subtask.completed %}is-done{% endif %}" href="{% url 'projects:subtask_update' subtask.pk %}">{{ subtask.title }}</a>
+                                </div>
+                                <div class="app-task-side">
+                                    <span class="app-priority app-priority-{{ subtask.priority_slug }}">{{ subtask.priority_label }}</span>
+                                    <details class="app-row-menu">
+                                        <summary aria-label="Subtask actions">...</summary>
+                                        <div class="app-row-menu-list">
+                                            <a href="{% url 'projects:subtask_update' subtask.pk %}"><span uk-icon="icon: pencil"></span>Edit subtask</a>
+                                            <form class="app-row-menu-form js-confirm" method="post" action="{% url 'projects:subtask_delete' subtask.pk %}" data-message="Delete this subtask?">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                <button type="submit" class="is-danger"><span uk-icon="icon: trash"></span>Delete subtask</button>
+                                            </form>
+                                        </div>
+                                    </details>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="app-empty">
+                        <span class="app-empty-icon" uk-icon="icon: check; ratio: 2"></span>
+                        <h3>{% if query or mode != 'all' %}No subtasks match the current view{% else %}No subtasks yet{% endif %}</h3>
+                        <p>Break the task into smaller steps with the field below.</p>
+                    </div>
+                {% endif %}
+                <div class="uk-padding-small">
+                    <form class="app-quick-add" method="post" action="{% url 'projects:quick_subtask' task.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <input class="uk-input" type="text" name="title" maxlength="100" placeholder="Add a subtask and press Enter" aria-label="New subtask title" required>
+                        <select class="uk-select" name="priority" aria-label="Subtask priority">
+                            <option value="3">Low</option>
+                            <option value="2">Medium</option>
+                            <option value="1">High</option>
+                        </select>
+                        <button class="uk-button uk-button-primary" type="submit"><span uk-icon="icon: plus"></span></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="uk-card uk-card-default uk-margin-bottom">
+                <div class="uk-card-body">
+                    <h2 class="uk-h5">Task details</h2>
+                    <div class="app-progress-row uk-margin-small-bottom">
+                        <div class="app-progress"><div class="app-progress-bar {% if task.progress >= 100 %}is-complete{% endif %}" style="width: {{ task.progress }}%"></div></div>
+                        <span class="app-progress-value">{{ task.progress }}%</span>
+                    </div>
+                    <div class="app-info-row"><span class="app-info-label">Status</span><span class="app-info-value">{% if task.completed %}Completed{% else %}Active{% endif %}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Priority</span><span class="app-info-value">{{ task.priority_label }}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Due date</span><span class="app-info-value">{% if task.due_date %}{{ task.due_date|date:"d M Y" }}{% else %}Not set{% endif %}</span></div>
+                    <div class="app-info-row"><span class="app-info-label">Created</span><span class="app-info-value">{{ task.created_at|date:"d M Y, H:i" }}</span></div>
+                    {% if task.completed_at %}<div class="app-info-row"><span class="app-info-label">Completed</span><span class="app-info-value">{{ task.completed_at|date:"d M Y, H:i" }}</span></div>{% endif %}
+                    <div class="app-info-row"><span class="app-info-label">Updated</span><span class="app-info-value">{{ task.updated_at|date:"d M Y, H:i" }}</span></div>
+                </div>
+            </div>
+            {% if task.description %}
+                <div class="uk-card uk-card-default">
+                    <div class="uk-card-body">
+                        <h2 class="uk-h5">Description</h2>
+                        <p class="uk-text-muted">{{ task.description|linebreaksbr }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
