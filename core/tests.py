@@ -8,10 +8,11 @@ from unittest.mock import patch
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
+from core.hosts import with_probe_hosts
 from core.management.commands.restore import safe_extract
 from projects.models import Project, Subtask, Task
 
@@ -115,3 +116,34 @@ class BackupCommandTests(TransactionTestCase):
             with self.assertRaises(CommandError):
                 safe_extract(archive, Path(directory) / 'target')
             self.assertFalse((Path(directory) / 'escape.txt').exists())
+
+
+class HealthProbeDeploymentTests(TestCase):
+    def test_probe_hosts_are_always_allowed(self):
+        hosts = with_probe_hosts(['projects.example.com'])
+        self.assertIn('projects.example.com', hosts)
+        self.assertIn('127.0.0.1', hosts)
+        self.assertIn('localhost', hosts)
+
+    def test_probe_hosts_are_not_duplicated(self):
+        hosts = with_probe_hosts(['127.0.0.1', 'localhost'])
+        self.assertEqual(hosts, ['127.0.0.1', 'localhost'])
+
+    @override_settings(
+        SECURE_SSL_REDIRECT=True,
+        ALLOWED_HOSTS=['projects.example.com', '127.0.0.1', 'localhost'],
+    )
+    def test_health_endpoints_bypass_https_redirect_for_loopback(self):
+        for name in ('health', 'health_ready'):
+            response = self.client.get(reverse(name), HTTP_HOST='127.0.0.1:8000')
+            self.assertEqual(response.status_code, 200, name)
+            self.assertFalse(response.get('Location'), name)
+
+    @override_settings(
+        SECURE_SSL_REDIRECT=True,
+        ALLOWED_HOSTS=['projects.example.com', '127.0.0.1', 'localhost'],
+    )
+    def test_application_still_redirects_to_https(self):
+        response = self.client.get(reverse('accounts:login'), HTTP_HOST='projects.example.com')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], 'https://projects.example.com/login/')

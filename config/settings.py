@@ -5,6 +5,8 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from core.hosts import with_probe_hosts
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DJANGO_ENV = os.getenv('DJANGO_ENV', 'development')
@@ -37,6 +39,7 @@ if PRODUCTION and not TESTING:
         raise ImproperlyConfigured(
             'DJANGO_ENV=production requires explicit ALLOWED_HOSTS without wildcards.'
         )
+    ALLOWED_HOSTS = with_probe_hosts(ALLOWED_HOSTS)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -200,6 +203,7 @@ CSRF_USE_SESSIONS = False
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
 
+SECURE_REDIRECT_EXEMPT = [r'^health/']
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
