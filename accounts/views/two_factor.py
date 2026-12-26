@@ -3,6 +3,7 @@ from io import BytesIO
 
 import pyotp
 import qrcode
+import qrcode.image.svg
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -131,9 +132,9 @@ def two_factor_setup_view(request):
     qr = qrcode.QRCode(version=1, box_size=8, border=4)
     qr.add_data(uri)
     qr.make(fit=True)
-    image = qr.make_image(fill_color='black', back_color='white')
+    image = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
     buffer = BytesIO()
-    image.save(buffer, format='PNG')
+    image.save(buffer)
     qr_code = base64.b64encode(buffer.getvalue()).decode()
 
     return render(
