@@ -1,4 +1,7 @@
+import base64
+import re
 from datetime import timedelta
+from unittest.mock import patch
 
 import pyotp
 from django.core import mail
@@ -213,6 +216,15 @@ class TwoFactorTests(TestCase):
         response = self.client.get(reverse('accounts:two_factor_setup'))
         self.assertRedirects(response, reverse('accounts:profile'))
 
+    def test_setup_renders_svg_qr_code(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('accounts:two_factor_setup'))
+        self.assertContains(response, 'data:image/svg+xml;base64,')
+        match = re.search(rb'data:image/svg\+xml;base64,([A-Za-z0-9+/=]+)', response.content)
+        self.assertIsNotNone(match)
+        payload = base64.b64decode(match.group(1))
+        self.assertIn(b'<svg', payload[:200])
+
     def test_enable_and_login_with_totp(self):
         totp = self._enable_2fa()
         self.client.logout()
@@ -385,3 +397,47 @@ class ClientIpTests(TestCase):
     def test_forwarded_for_is_used_when_enabled(self):
         with override_settings(TRUST_X_FORWARDED_FOR=True):
             self.assertEqual(get_client_ip(self.request), '203.0.113.5')
+
+
+class EmailFlowThrottleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.config = SiteConfig.load()
+        self.config.registration_enabled = True
+        self.config.email_verification_enabled = True
+        self.config.password_reset_enabled = True
+        self.config.save()
+
+    def register_payload(self, email):
+        return {
+            'email': email,
+            'first_name': 'Rate',
+            'last_name': 'Limit',
+            'password': PASSWORD,
+            'password_confirm': PASSWORD,
+        }
+
+    def test_registration_attempts_are_throttled(self):
+        with patch('accounts.views.auth.REGISTRATION_ATTEMPT_LIMIT', 1):
+            first = self.client.post(reverse('accounts:register'), self.register_payload('first@example.com'))
+            second = self.client.post(reverse('accounts:register'), self.register_payload('second@example.com'))
+        self.assertEqual(first.status_code, 302)
+        self.assertEqual(second.status_code, 429)
+        self.assertTrue(User.objects.filter(email='first@example.com').exists())
+        self.assertFalse(User.objects.filter(email='second@example.com').exists())
+
+    def test_resend_verification_is_throttled_per_email(self):
+        user = create_user(email='resend@example.com', is_email_verified=False)
+        with patch('accounts.views.auth.RESEND_EMAIL_LIMIT', 1):
+            self.client.post(reverse('accounts:resend_verification'), {'email': user.email})
+            self.client.post(reverse('accounts:resend_verification'), {'email': user.email})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(EmailVerificationToken.objects.filter(user=user).count(), 1)
+
+    def test_password_forgot_is_throttled_per_email(self):
+        user = create_user(email='forgot@example.com')
+        with patch('accounts.views.auth.PASSWORD_RESET_EMAIL_LIMIT', 1):
+            self.client.post(reverse('accounts:password_forgot'), {'email': user.email})
+            self.client.post(reverse('accounts:password_forgot'), {'email': user.email})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(PasswordResetToken.objects.filter(user=user).count(), 1)

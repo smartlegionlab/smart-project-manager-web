@@ -28,6 +28,12 @@ logger = logging.getLogger(__name__)
 
 LOGIN_ATTEMPT_LIMIT = 5
 LOGIN_ATTEMPT_TIMEOUT = 900
+REGISTRATION_ATTEMPT_LIMIT = 5
+RESEND_IP_LIMIT = 10
+RESEND_EMAIL_LIMIT = 3
+PASSWORD_RESET_IP_LIMIT = 10
+PASSWORD_RESET_EMAIL_LIMIT = 3
+EMAIL_RATE_WINDOW = 3600
 
 
 def _log_authentication(request, user):
@@ -36,6 +42,16 @@ def _log_authentication(request, user):
         ip=get_client_ip(request),
         user_agent=get_user_agent(request),
     )
+
+
+def _consume_attempt(request, scope, limit, identifier=''):
+    ip = get_client_ip(request) or 'unknown'
+    key = f'{scope}_{ip}_{identifier}'
+    attempts = cache.get(key, 0)
+    if attempts >= limit:
+        return False
+    cache.set(key, attempts + 1, timeout=EMAIL_RATE_WINDOW)
+    return True
 
 
 def _safe_next(request, candidate):
@@ -128,6 +144,9 @@ def register_view(request):
         return render(request, 'accounts/auth/register.html', {'registration_disabled': True})
 
     if request.method == 'POST':
+        if not _consume_attempt(request, 'register_ip', REGISTRATION_ATTEMPT_LIMIT):
+            messages.error(request, 'Too many registration attempts. Try again later.')
+            return render(request, 'accounts/auth/register.html', {'form': RegisterForm()}, status=429)
         form = RegisterForm(request.POST)
         if form.is_valid():
             try:
@@ -192,7 +211,14 @@ def resend_verification_view(request):
         form = ResendVerificationForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email']
-            user = User.objects.filter(email__iexact=email, is_active=True, is_email_verified=False).first()
+            allowed = _consume_attempt(request, 'resend_ip', RESEND_IP_LIMIT) and _consume_attempt(
+                request, 'resend_email', RESEND_EMAIL_LIMIT, email.lower()
+            )
+            user = (
+                User.objects.filter(email__iexact=email, is_active=True, is_email_verified=False).first()
+                if allowed
+                else None
+            )
             if user:
                 token = EmailVerificationToken.create_for(user)
                 verification_url = request.build_absolute_uri(
@@ -224,7 +250,10 @@ def password_forgot_view(request):
         form = PasswordForgotForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email']
-            user = User.objects.filter(email__iexact=email, is_active=True).first()
+            allowed = _consume_attempt(request, 'reset_ip', PASSWORD_RESET_IP_LIMIT) and _consume_attempt(
+                request, 'reset_email', PASSWORD_RESET_EMAIL_LIMIT, email.lower()
+            )
+            user = User.objects.filter(email__iexact=email, is_active=True).first() if allowed else None
             if user:
                 token = PasswordResetToken.create_for(user)
                 reset_url = request.build_absolute_uri(

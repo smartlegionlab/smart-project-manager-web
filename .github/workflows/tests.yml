@@ -43,6 +43,7 @@ jobs:
       SECRET_KEY: ci-production-check-secret-key-with-more-than-fifty-characters
       ALLOWED_HOSTS: example.com
       SECURE_SSL_REDIRECT: "True"
+      EMAIL_ON: "True"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
