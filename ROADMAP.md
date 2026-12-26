@@ -165,6 +165,10 @@ Smart Project Manager Web is a multi-user web application for hierarchical proje
 - [x] Redis cache service in both compose files, with the Redis client as a runtime dependency.
 - [x] Version 1.1.0 release commit and tag.
 - [x] Version 1.1.1 deployment fix, release commit and tag.
+- [x] Health probes reachable over HTTP behind TLS termination, with loopback hosts always allowed in production.
+- [x] Rate limits for registration, verification resend and password reset.
+- [x] Deployment check for disabled email delivery in production.
+- [x] Version 1.1.2 release commit and tag.
 
 ### M8 Operator Documentation `P0`
 

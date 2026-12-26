@@ -108,7 +108,7 @@ The interface is fully in English and uses a dark UIkit 3 theme. The backend is 
 | Templates | Django templates |
 | UI | UIkit 3, custom dark theme |
 | TOTP | pyotp |
-| QR codes | qrcode with Pillow |
+| QR codes | qrcode with inline SVG output |
 | Production server | Gunicorn |
 | Static files | WhiteNoise |
 | Configuration | python-dotenv |
@@ -387,7 +387,9 @@ Press `Ctrl+K` or click Search in the sidebar. The palette queries `/projects/se
 - `X-Forwarded-For` is ignored unless `TRUST_X_FORWARDED_FOR=True`; enable it only behind a controlled reverse proxy.
 - Imported project links are validated against the HTTP and HTTPS schemes; other schemes are discarded.
 - 2FA secrets and backup codes are stored server-side; backup codes are hashed with the configured password hasher.
-- Login attempts are throttled per email address and IP address, with an additional per-IP ceiling. Two-factor failures are throttled per user and IP across sessions, not only within one session.
+- Login attempts are throttled per email address and IP address, with an additional per-IP ceiling. Two-factor failures are throttled per user and IP across sessions. Registration, verification resend and password reset requests have separate per-IP and per-address limits.
+- With `EMAIL_ON=False`, verification and reset links are written to the process log. On a public host enable SMTP or disable those flows.
+- `manage.py check --deploy` warns when production runs without email delivery.
 - The compose files run Redis and set `CACHE_URL=redis://cache:6379/1`, so throttling counters are shared. Without a container, set `CACHE_URL` to Redis; the default local-memory cache is per process.
 - With `DJANGO_ENV=production`, startup fails when `SECRET_KEY` is shorter than 50 characters, contains a placeholder marker such as `change-me`, or `ALLOWED_HOSTS` contains `*`; `DEBUG=True` is forced to `False`.
 - `/health/` is a dependency-free liveness probe. `/health/ready/` verifies the database and cache and returns 503 on failure.
@@ -413,6 +415,8 @@ Runtime dependencies can be audited with:
 pip install -r requirements-dev.txt
 pip-audit -r requirements.txt
 ```
+
+`requirements-dev.txt` also contains `django-debug-toolbar`, which is not installed in the container. Enable it locally with `DEBUG_TOOLBAR_ENABLED=True` in `.env`.
 
 Run Django checks:
 

@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and Semantic Versioning.
 
+## [1.1.2] - 2026-12-26
+
+### Fixed
+
+- Container healthchecks no longer fail behind production settings. `/health/` and `/health/ready/` are exempt from HTTPS redirection, and `127.0.0.1` plus `localhost` are always present in `ALLOWED_HOSTS` when `DJANGO_ENV=production`, so internal probes over plain HTTP return 200 instead of 301 or 400.
+- Documentation verification commands now work on hosts that force HTTPS.
+
+### Added
+
+- Cache-backed rate limits for registration, verification resend and password reset, separate per IP and per email address.
+- A deployment check (`core.W001`) warns when production runs with `EMAIL_ON=False`, because verification and reset links would be written to the process log.
+- Tests for health probes with HTTPS redirection enabled, loopback host handling and email flow throttling.
+
+### Changed
+
+- `django-debug-toolbar` moved from runtime dependencies to `requirements-dev.txt`, so it is no longer installed in the container.
+- Django raised to 5.2.20 and `python-dotenv` to 1.2.2 to clear published advisories reported by `pip-audit`.
+- TOTP provisioning QR codes are rendered as SVG, so the Pillow dependency and its advisory GHSA-rr9w-vmjp-9cg9 are removed entirely.
+- Security notes document the log exposure of email links when SMTP is disabled and the unencrypted storage of TOTP secrets.
+
 ## [1.1.1] - 2026-12-26
 
 ### Changed

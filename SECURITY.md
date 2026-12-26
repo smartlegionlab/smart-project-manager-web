@@ -78,6 +78,7 @@ Threats and mitigations:
 | Log injection | Request identifiers restricted to a safe character set |
 | Enumeration through login errors | Generic invalid credentials message, disabled account handled separately |
 | 2FA brute force | Attempt budget per session plus cache-backed counter per user and IP |
+| Registration and email flooding | Cache-backed limits per IP for registration and per IP plus address for verification resend and password reset |
 
 Residual risks:
 
@@ -86,7 +87,9 @@ Residual risks:
 - With `CACHE_URL` unset, throttling counters live per process. Several workers therefore apply separate limits.
 - SQLite serializes writers; concurrent write load can cause temporary lock errors.
 - Email verification and 2FA are deployment options. An installation that disables both relies on password strength alone.
-- Backups are only as safe as their storage. A leaked JSON backup exposes all project content and password hashes.
+- Backups are only as safe as their storage. A leaked JSON backup exposes all project content, password hashes and TOTP secrets.
+- With `EMAIL_ON=False`, emails are written to the process log. Anyone with log access can use verification and password reset links, so public installations must enable SMTP or disable those flows.
+- TOTP secrets are stored unencrypted in the database. A database or backup leak allows generating valid codes; encrypting the column requires an external key management decision.
 
 ## Deployment hardening
 

@@ -11,7 +11,7 @@ sudo journalctl -u spm --since "24 hours ago" -p warning
 df -h /srv/spm
 ```
 
-Expected: readiness returns `{"status": "ok", "database": "ok", "cache": "ok"}`. A 503 means the database or the cache is unavailable; the response names the failing component.
+Expected: readiness returns `{"status": "ok", "database": "ok", "cache": "ok"}`. A 503 means the database or the cache is unavailable; the response names the failing component. The health endpoints are exempt from HTTPS redirection and accept loopback hosts, so the command works behind TLS termination.
 
 ## Health endpoints
 

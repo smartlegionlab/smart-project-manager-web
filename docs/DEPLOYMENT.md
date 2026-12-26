@@ -30,6 +30,7 @@ Copy `.env.example` to `.env` and set at least:
 | `CSRF_TRUSTED_ORIGINS` | `https://your-host` when a proxy terminates TLS |
 | `TRUST_X_FORWARDED_FOR` | `True` only behind a trusted proxy |
 | `TIME_ZONE` | your local zone, for example `Europe/Berlin` |
+| `EMAIL_ON` | `True` on a public host, or disable registration and password reset |
 
 With `DJANGO_ENV=production` the application refuses to start when `SECRET_KEY` is shorter than 50 characters, contains a placeholder marker such as `change-me`, or when `ALLOWED_HOSTS` contains `*`. `DEBUG=True` is forced to `False`. This prevents an accidentally public development instance.
 
@@ -285,3 +286,5 @@ Application releases do not delete user data on upgrade. Restoring a backup is o
 | `/health/ready/` | Database and cache readiness | 200 when both work, 503 otherwise |
 
 Use `/health/` for process supervision and `/health/ready/` for load balancer membership.
+
+Both health endpoints are exempt from HTTPS redirection and the loopback hosts `127.0.0.1` and `localhost` are always allowed in production. Container healthchecks and the `curl` commands in this document therefore work over plain HTTP on the internal interface while the public site still redirects to HTTPS.
