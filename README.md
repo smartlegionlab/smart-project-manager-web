@@ -39,8 +39,13 @@ The interface is fully in English and uses a dark UIkit 3 theme. The backend is 
 
 ## Interface preview
 
-![Smart Project Manager Web](data/images/smart-project-manager-web.png)
+![Workspace overview](https://github.com/smartlegionlab/smart-project-manager-web/raw/master/data/images/smart-project-manager-web-main.png)
 
+| Project workspace | Profile |
+|---|---|
+| ![Project workspace](https://github.com/smartlegionlab/smart-project-manager-web/raw/master/data/images/smart-project-manager-projects.png) | ![Profile](https://github.com/smartlegionlab/smart-project-manager-web/raw/master/data/images/smart-project-manager-profile.png) |
+
+Workspace overview with project cards and derived progress. Project workspace with tasks, subtasks, search and filters. Profile page with account summary and security actions.
 
 ---
 
