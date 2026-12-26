@@ -242,7 +242,7 @@ Restore with `python manage.py loaddata backup.json`.
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL` | see settings | SMTP endpoint. |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | empty | SMTP credentials. |
 | `DEFAULT_FROM_EMAIL` | `noreply@localhost` | Sender address. |
-| `CACHE_URL` | empty | Empty or `locmem://` for per-process memory, `file:///abs/path` for shared limits on one host, `redis://` or `memcached://` for multiple hosts. |
+| `CACHE_URL` | empty | `redis://host:port/db` for shared limits, which both compose files configure. Empty or `locmem://` is per process; `file:///abs/path` is a single-host fallback. |
 | `LOG_FORMAT` | `text` | `text` or `json` structured log records with a request identifier. |
 | `GUNICORN_WORKERS` | `3` | Worker count used by the container command. |
 | `GUNICORN_TIMEOUT` | `60` | Gunicorn worker timeout in seconds. |
@@ -388,7 +388,7 @@ Press `Ctrl+K` or click Search in the sidebar. The palette queries `/projects/se
 - Imported project links are validated against the HTTP and HTTPS schemes; other schemes are discarded.
 - 2FA secrets and backup codes are stored server-side; backup codes are hashed with the configured password hasher.
 - Login attempts are throttled per email address and IP address, with an additional per-IP ceiling. Two-factor failures are throttled per user and IP across sessions, not only within one session.
-- The default local-memory cache is per process. Set `CACHE_URL` to a file path, Redis or Memcached when several workers or hosts must share throttling counters.
+- The compose files run Redis and set `CACHE_URL=redis://cache:6379/1`, so throttling counters are shared. Without a container, set `CACHE_URL` to Redis; the default local-memory cache is per process.
 - With `DJANGO_ENV=production`, startup fails when `SECRET_KEY` is shorter than 50 characters, contains a placeholder marker such as `change-me`, or `ALLOWED_HOSTS` contains `*`; `DEBUG=True` is forced to `False`.
 - `/health/` is a dependency-free liveness probe. `/health/ready/` verifies the database and cache and returns 503 on failure.
 - `manage.py backup` writes a validated JSON fixture with an optional media archive; `manage.py restore --yes` keeps a safety copy before replacing data.

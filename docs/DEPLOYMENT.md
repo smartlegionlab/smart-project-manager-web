@@ -14,7 +14,7 @@ The application is a single Django process with WhiteNoise serving static files.
 - PostgreSQL 16 only when `DB_ENGINE=postgresql`.
 - A reverse proxy for TLS termination in public deployments.
 - A writable directory for the SQLite database or `MEDIA_ROOT`.
-- A writable cache directory when `CACHE_URL` uses the file backend.
+- A Redis instance for the cache, or a writable directory when `CACHE_URL` uses the file backend.
 
 ## Environment baseline
 
@@ -183,7 +183,7 @@ curl -fsS http://127.0.0.1:8000/health/ready/
 
 The container applies migrations, collects static files, creates the first superuser when both credentials are present, and starts Gunicorn as the non-root `app` user. Data lives in the named volumes `spm_data` and `spm_media`. The compose file publishes port 8000 on all interfaces; for a public host, bind it to loopback or put a proxy in front.
 
-The compose file sets `CACHE_URL=file:///app/data/cache`, so throttling is shared by all Gunicorn workers in the container and survives restarts.
+The compose file starts a `redis:7-alpine` service and sets `CACHE_URL=redis://cache:6379/1`, so throttling and the site configuration cache are shared by all Gunicorn workers. Redis is configured without persistence because it only stores throttling counters and cached configuration.
 
 ## Option 3: Docker with PostgreSQL for a public host
 
@@ -232,8 +232,9 @@ Run the same Nginx or Caddy configuration in front of it, pointing to `127.0.0.1
 Throttling counters live in the configured cache. With several Gunicorn workers:
 
 - `CACHE_URL=` (empty) or `locmem://` keeps counters per process. Acceptable for a single user.
-- `CACHE_URL=file:///srv/spm/data/cache` shares counters between all workers on one host. Use this default for containers and systemd.
-- `CACHE_URL=redis://127.0.0.1:6379/1` shares counters between hosts. Install the `redis` package in the environment and run a Redis instance. The same applies to `CACHE_URL=memcached://127.0.0.1:11211` with `pymemcache`.
+- `CACHE_URL=redis://127.0.0.1:6379/1` shares counters between all workers and hosts. This is the default in both compose files, which start a Redis service. For systemd, install Redis on the host and set this value.
+- `CACHE_URL=file:///srv/spm/data/cache` is a single-host fallback that shares counters between workers in the same filesystem.
+- `CACHE_URL=memcached://127.0.0.1:11211` works when the `pymemcache` package is installed.
 
 ## Email
 

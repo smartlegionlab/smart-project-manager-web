@@ -16,7 +16,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY . .
-RUN mkdir -p /app/data /app/data/cache /app/staticfiles /app/media \
+RUN mkdir -p /app/data /app/staticfiles /app/media \
     && chown -R app:app /app
 
 USER app

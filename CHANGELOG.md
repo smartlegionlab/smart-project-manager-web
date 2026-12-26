@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and Semantic Versioning.
 
+## [1.1.1] - 2026-12-26
+
+### Changed
+
+- Both compose files now run a `redis:7-alpine` service and set `CACHE_URL=redis://cache:6379/1`. Throttling, two-factor attempt counters and the site configuration cache are shared by every Gunicorn worker and survive container restarts.
+- The `redis` client is a pinned runtime dependency in `requirements.txt`.
+- The Docker image no longer prepares a file cache directory.
+- Documentation describes Redis as the production cache and the file backend only as a single-host fallback.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added

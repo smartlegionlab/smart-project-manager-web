@@ -162,7 +162,9 @@ Smart Project Manager Web is a multi-user web application for hierarchical proje
 - [x] Non-root container, readiness healthcheck and tunable Gunicorn workers and timeout.
 - [x] Production compose file with PostgreSQL, database readiness and loopback-only publishing.
 - [x] CI matrix for Python 3.11, 3.12 and 3.13, deploy checks and runtime dependency audit.
+- [x] Redis cache service in both compose files, with the Redis client as a runtime dependency.
 - [x] Version 1.1.0 release commit and tag.
+- [x] Version 1.1.1 deployment fix, release commit and tag.
 
 ### M8 Operator Documentation `P0`
 

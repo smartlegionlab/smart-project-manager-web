@@ -157,7 +157,13 @@ Reset all counters during a lockout investigation:
 .venv/bin/python manage.py shell -c "from django.core.cache import cache; cache.clear()"
 ```
 
-Reset a single address by deleting keys with the `login_attempts_` prefix. With `CACHE_URL` pointing to a file backend, delete the cache directory after stopping the service; with Redis, use `redis-cli FLUSHDB` on the dedicated database.
+Reset a single address by deleting keys with the `login_attempts_` prefix. With Redis, flush the dedicated database:
+
+```bash
+docker compose exec cache redis-cli -n 1 FLUSHDB
+```
+
+With the file backend, stop the service and delete the cache directory.
 
 ## Common failures
 

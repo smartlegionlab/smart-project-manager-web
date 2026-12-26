@@ -109,12 +109,12 @@ Content Security Policy details:
 
 `CACHE_URL` selects the backend:
 
-- Empty or `locmem://` uses per-process memory. Suitable for a single process and for development.
-- `file:///absolute/path` uses a file-backed cache shared by every worker on one host.
-- `redis://host:port/db` and `rediss://` use Django's Redis backend and require the `redis` package.
+- `redis://host:port/db` is the default in the container and production compose files, where a `redis:7-alpine` service provides the cache. `redis` is a pinned runtime dependency.
+- Empty or `locmem://` uses per-process memory. Suitable for a single process and for development without containers.
+- `file:///absolute/path` uses a file-backed cache shared by every worker on one host. Acceptable only as a single-host fallback.
 - `memcached://host:port` uses `PyMemcacheCache` and requires `pymemcache`.
 
-Login and 2FA throttling, the site configuration cache and the last-activity cache all use the configured backend. With several workers on one host, set a file or Redis location; otherwise limits apply per process.
+Login and 2FA throttling, the site configuration cache and the last-activity cache all use the configured backend. With several workers or hosts, use Redis so limits are shared; otherwise each process applies its own counters.
 
 ## Import and export
 

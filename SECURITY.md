@@ -94,7 +94,7 @@ Residual risks:
 - Serve the application over HTTPS and set `SECURE_SSL_REDIRECT=True`.
 - Restrict `ALLOWED_HOSTS` to the deployment host names and list public origins in `CSRF_TRUSTED_ORIGINS`.
 - Set `TRUST_X_FORWARDED_FOR=True` only when a controlled reverse proxy overwrites the header.
-- Set `CACHE_URL` to a shared backend when running multiple workers or hosts so login and 2FA throttling is global.
+- Set `CACHE_URL` to Redis when running multiple workers or hosts so login and 2FA throttling is global; both compose files already do this.
 - Enable email verification and two-factor authentication when the installation is reachable by untrusted users.
 - Configure SMTP before enabling verification or password reset. Without it, users cannot complete those flows.
 - Protect the database, backups, media archives and `.env` with restrictive permissions and off-host storage.
@@ -106,7 +106,7 @@ Residual risks:
 
 - Runtime dependencies are pinned in `requirements.txt`.
 - Development and audit tools are pinned separately in `requirements-dev.txt` and are not installed in the container.
-- Optional integrations such as the Redis or Memcached cache clients are installed by the operator only when the corresponding `CACHE_URL` scheme is used.
+- The Redis client is a pinned runtime dependency because the compose files use it for the shared cache. Memcached support remains optional and requires `pymemcache`.
 - A dependency is replaced or removed when it is unmaintained or when an advisory has no fixed release.
 
 ## Application data handling
