@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and Semantic Versioning.
 
+## [1.1.3] - 2026-12-26
+
+### Documentation
+
+- Interface preview now shows the workspace overview, project workspace and profile screenshots.
+
 ## [1.1.2] - 2026-12-26
 
 ### Fixed
